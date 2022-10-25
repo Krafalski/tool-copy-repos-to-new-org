@@ -1,0 +1,201 @@
+import { Octokit } from "octokit";
+// Get environmental variables
+import * as dotenv from "dotenv";
+// Configure environmental variables
+dotenv.config();
+
+// Configure Octokit, authorize user through PAT (personal access token)
+// Help setting up PAT for Octokit https://docs.github.com/en/rest/quickstart?tool=javascript
+const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
+
+import { graphql } from "@octokit/graphql";
+
+// Value of Total number of repos needed for pagination
+async function getTotalNumberOfRepos(org) {
+  const { organization } = await graphql(
+    `
+      query getTotalRepos($org: String!) {
+        organization(login: $org) {
+          name
+          repositories {
+            totalCount
+          }
+        }
+      }
+    `,
+    {
+      org,
+      headers: {
+        authorization: `token ${process.env.GITHUB_PAT}`,
+      },
+    }
+  );
+  return organization.repositories.totalCount;
+}
+
+// Get next set of repos
+
+// The org must be specified to search within that org
+// The max repos that can be returned on one call is 100
+// https://docs.github.com/en/rest/repos/repos#list-organization-repositories
+// set reasonable default of 30
+// There probably is a way to combine this function and getFirst
+// But I'm not that far along with GraphQL to be able to create an optional argument
+// if I don't include cursor (as a variable or value), graphQL complains
+// TODO: Learn GraphQL better to merge the two queries
+async function getNextRepos(org, limit = 30, cursor) {
+  const { organization } = await graphql(
+    `
+      query getReposQuery($org: String!, $limit: Int!, $cursor: String!) {
+        organization(login: $org) {
+          repositories(
+            first: $limit
+            after: $cursor
+            orderBy: { field: NAME, direction: ASC }
+          ) {
+            totalCount
+            pageInfo {
+              hasNextPage
+              startCursor
+              endCursor
+            }
+            edges {
+              node {
+                name
+                isTemplate
+                isPrivate
+                repositoryTopics(first: 3) {
+                  edges {
+                    node {
+                      id
+                      topic {
+                        name
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    `,
+    {
+      org: org,
+      limit: limit,
+      cursor: cursor,
+      headers: {
+        authorization: `token ${process.env.GITHUB_PAT}`,
+      },
+    }
+  );
+  return {
+    repositories: organization.repositories.edges,
+    hasNextPage: organization.repositories.pageInfo.hasNextPage,
+    startCursor: organization.repositories.pageInfo.startCursor,
+    endCursor: organization.repositories.pageInfo.endCursor,
+  };
+}
+
+// Get first set of repos
+// set limit of 2 for testing, don't want to make too many calls during testing
+async function getFirsrOneHudredRepos(org, limit = 2) {
+  const { organization } = await graphql(
+    `
+      query getReposQuery($org: String!, $limit: Int!) {
+        organization(login: $org) {
+          repositories(
+            first: $limit
+            orderBy: { field: NAME, direction: ASC }
+          ) {
+            totalCount
+            pageInfo {
+              hasNextPage
+              startCursor
+              endCursor
+            }
+            edges {
+              node {
+                name
+                isTemplate
+                isPrivate
+                repositoryTopics(first: 3) {
+                  edges {
+                    node {
+                      id
+                      topic {
+                        name
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    `,
+    {
+      org: org,
+      limit: limit,
+      headers: {
+        authorization: `token ${process.env.GITHUB_PAT}`,
+      },
+    }
+  );
+  return {
+    repositories: organization.repositories.edges,
+    hasNextPage: organization.repositories.pageInfo.hasNextPage,
+    startCursor: organization.repositories.pageInfo.startCursor,
+    endCursor: organization.repositories.pageInfo.endCursor,
+  };
+}
+
+// Repository objects are overly nested, simplify
+async function reshapeRepoObjects(repos) {
+  return repos.map((repo) => {
+    return {
+      name: repo.node.name,
+      topics: repo.node.repositoryTopics.edges[0]?.node.topic,
+    };
+  });
+}
+
+// This function needs a better name
+// Get all the repo names by topic in the specified org is the goal
+// Since there is a limit to 100 repositories, pagination must be used
+// First, get the total count
+// Get the first (up to) 100 repos
+// If there are more add them in the while loop
+// Reshape the repository objects because the values needed are deeply nested
+// Filter and return just the repo name/URL
+export default async function getReposByTopic(org, topic, limit = 10) {
+  console.log(org, topic);
+  const totalCount = await getTotalNumberOfRepos(org).then(
+    (response) => response,
+    (reject) => console.log(reject)
+  );
+  let allRepos = [];
+  const repos = await getFirsrOneHudredRepos(org, limit).then((repos) => repos);
+  let nextPage = repos.hasNextPage;
+  allRepos = [...repos.repositories];
+  let cursor = repos.endCursor;
+  const totalPages = Math.floor(totalCount / limit);
+  let page = 1;
+  while (nextPage && page <= totalPages) {
+    console.log(
+      `Gathering repositories. ${page} of ${totalPages}. Please wait...`
+    );
+    const nextRepos = await getNextRepos(org, limit, cursor);
+    allRepos = [...allRepos, ...nextRepos.repositories];
+    nextPage = nextRepos.hasNextPage;
+    cursor = nextRepos.endCursor;
+    page++;
+  }
+  const reposReshaped = await reshapeRepoObjects(allRepos);
+  return reposReshaped
+    .filter((repo) => repo.topics?.name === topic)
+    .map((repo) => repo.name);
+}
+// testing
+// console.log(await getReposByTopic("pursuit-curriculum", "fundamentals"));

@@ -1,0 +1,172 @@
+// Command-line interactivity
+import inquirer from "inquirer";
+// helper functions
+import { loadYMLasJSON, sortDescending } from "../helpers/helpers.js";
+// must inlcude .js extension or else error module not found
+// api calls
+import loginCheck from "../api/loginCheck.js";
+import getOrgNames from "../api/getOrgs.js";
+import getReposByTopic from "../api/getReposByTopic.js";
+
+const githubDetails = await loadYMLasJSON("githubDetails");
+
+async function confirmLogin(isLoggedIn) {
+  if (isLoggedIn) {
+    return await inquirer
+      .prompt([
+        {
+          message: "Is this the correct login username for GitHub?",
+          name: "confirmedLogin",
+          type: "confirm",
+        },
+      ])
+      .then((answers) => {
+        // Type confirm returns a boolean
+        if (answers.confirmedLogin) {
+          return answers.confirmedLogin;
+        } else {
+          console.log("Please set up the correct credentials.");
+          return false;
+        }
+      })
+      .catch((error) => {
+        if (error.isTtyError) {
+          console.log("env error");
+          // Prompt couldn't be rendered in the current environment
+        } else {
+          // Something else went wrong
+          console.log(
+            "check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
+          );
+          console.log("other", error);
+        }
+      });
+  } else {
+    console.log("BAD");
+  }
+}
+
+async function selectOrg() {
+  let orgs = await getOrgNames();
+  // Remove option to try to copy from the main org into itself
+  orgs = orgs.filter((name) => name !== githubDetails.baseOrgName);
+  orgs = sortDescending(orgs);
+  return await inquirer
+    .prompt([
+      {
+        message: "Select the org to send copies",
+        name: "selectedOrg",
+        type: "list",
+        choices: [...orgs, "The org is not listed"],
+      },
+    ])
+    .then((answers) => {
+      if (answers.selectedOrg === "The org is not listed") {
+        console.log(
+          "Please go to GitHub and confirm that the org exists and you have the correct level of access."
+        );
+        return false;
+      } else {
+        return answers.selectedOrg;
+      }
+    })
+    .catch((error) => {
+      if (error.isTtyError) {
+        console.log("env error");
+        // Prompt couldn't be rendered in the current environment
+      } else {
+        // Something else went wrong
+        console.log(
+          "check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
+        );
+        console.log("other", error);
+      }
+    });
+}
+
+async function selectUnit() {
+  return await inquirer
+    .prompt([
+      {
+        message: "Select the unit to copy",
+        name: "selectedUnit",
+        type: "list",
+        choices: [...githubDetails.units, "Something else"],
+      },
+    ])
+    .then((answers) => {
+      if (answers.selectedUnit === "Something else") {
+        console.log("You cannot use this automator tool for anything else.");
+        return false;
+      } else {
+        return answers.selectedUnit;
+      }
+    })
+    .catch((error) => {
+      if (error.isTtyError) {
+        // Prompt couldn't be rendered in the current environment
+        console.log("env error");
+      } else {
+        // Something else went wrong
+        console.log(
+          "Check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
+        );
+        console.log("other", error);
+      }
+    });
+}
+
+async function selectRepos(repos) {
+  return await inquirer
+    .prompt([
+      {
+        message: "Select the repos to copy",
+        name: "selectedRepos",
+        type: "checkbox",
+        choices: repos,
+      },
+    ])
+    .then((answers) => {
+      return answers.selectedRepos;
+    })
+    .catch((error) => {
+      if (error.isTtyError) {
+        // Prompt couldn't be rendered in the current environment
+        console.log("env error");
+      } else {
+        // Something else went wrong
+        console.log(
+          "Check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
+        );
+        console.log("other", error);
+      }
+    });
+}
+
+async function askProceed() {
+  return await inquirer
+    .prompt([
+      {
+        message: "Do you wish to proceed?",
+        name: "proceed",
+        type: "confirm",
+      },
+    ])
+    .then((answers) => {
+      return answers.proceed;
+    })
+    .catch((error) => {
+      if (error.isTtyError) {
+        // Prompt couldn't be rendered in the current environment
+        console.log("env error");
+      } else {
+        // Something else went wrong
+        console.log(
+          "Check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
+        );
+        console.log("other", error);
+      }
+    });
+}
+
+export { confirmLogin, selectOrg, selectUnit, selectRepos, askProceed };

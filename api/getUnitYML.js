@@ -1,0 +1,71 @@
+// Proof of concept that file is accessible
+// Very flaky query
+
+import { Octokit } from "octokit";
+// Get environmental variables
+import * as dotenv from "dotenv";
+// Configure environmental variables
+dotenv.config();
+
+// Configure Octokit, authorize user through PAT (personal access token)
+// Help setting up PAT for Octokit https://docs.github.com/en/rest/quickstart?tool=javascript
+const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
+
+import { graphql } from "@octokit/graphql";
+async function getUnitYML() {
+  const file = await graphql(
+    `
+      {
+        repository(name: "tool-course-creation", owner: "pursuit-curriculum") {
+          id
+          name
+          object(expression: "HEAD:") {
+            ... on Tree {
+              id
+              entries {
+                name
+                object {
+                  ... on Tree {
+                    id
+                    entries {
+                      name
+                      object {
+                        ... on Tree {
+                          id
+                          entries {
+                            name
+                            object {
+                              ... on Blob {
+                                id
+                                text
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    `,
+    {
+      headers: {
+        authorization: `token ${process.env.GITHUB_PAT}`,
+      },
+    }
+  );
+  return file.repository.object.entries[2].object.entries[1].object.entries[0];
+}
+
+async function reshapeUnitYML() {
+  return await getUnitYML().then(
+    (resolve) => resolve.object.text,
+    (reject) => console.log(reject)
+  );
+}
+
+export default reshapeUnitYML;

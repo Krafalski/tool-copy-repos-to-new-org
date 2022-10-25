@@ -1,0 +1,30 @@
+{
+  "name": "tool-copy-repos-to-new-org",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "A tool to help automate copying labs, projects and assessments into a new classroom org on GitHub.",
+  "main": "index.js",
+  "exports": "./index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pursuit-curriculum/tool-copy-repos-to-new-org.git"
+  },
+  "author": "K. Rafalski",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/pursuit-curriculum/tool-copy-repos-to-new-org/issues"
+  },
+  "homepage": "https://github.com/pursuit-curriculum/tool-copy-repos-to-new-org#readme",
+  "dependencies": {
+    "dotenv": "^16.0.3",
+    "inquirer": "^9.1.4",
+    "js-yaml": "^4.1.0",
+    "octokit": "^2.0.9"
+  }
+}
