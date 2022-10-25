@@ -11,6 +11,8 @@ dotenv.config();
 // Help setting up PAT for Octokit https://docs.github.com/en/rest/quickstart?tool=javascript
 const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
 
+// THIS IS A FRAGILE QUERY
+// REST API is much cleaner and easier
 import { graphql } from "@octokit/graphql";
 async function getUnitYML() {
   const file = await graphql(

@@ -10,11 +10,12 @@ const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
 
 import { graphql } from "@octokit/graphql";
 
-async function listOrgs() {
+async function listOrgs(enterpriseName) {
+  console.log(enterpriseName);
   const { enterprise } = await graphql(
     `
-      {
-        enterprise(slug: "pursuit") {
+      query getOrgsByEnteprise($enterpriseName: String!) {
+        enterprise(slug: $enterpriseName) {
           organizations(first: 100) {
             edges {
               node {
@@ -27,6 +28,7 @@ async function listOrgs() {
       }
     `,
     {
+      enterpriseName: enterpriseName,
       headers: {
         authorization: `token ${process.env.GITHUB_PAT}`,
       },
@@ -35,8 +37,8 @@ async function listOrgs() {
   return enterprise.organizations.edges;
 }
 
-export default async function getOrgNames() {
-  return await listOrgs()
+export default async function getOrgNames(enterpriseName) {
+  return await listOrgs(enterpriseName)
     .then(
       (orgs) => orgs.map((org) => org.node.name),
       (reject) => console.log(reject)

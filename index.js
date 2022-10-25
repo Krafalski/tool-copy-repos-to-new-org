@@ -2,7 +2,7 @@
 // Hard-coded values
 ////////////////////////////////////////
 // Where repositories will be copied from:
-
+const enterprise = "pursuit";
 const baseOrgURL = "pursuit-curriculum";
 const baseOrgName = "Pursuit Curriculum";
 // The names must match the repository topics set in aformentioned GitHub repositories exactly
@@ -61,7 +61,7 @@ async function walkthrough() {
   // Continue by selecting the org to SEND copies
   console.log(`You will be copying from ${templateOwner}`);
   // functions starting with select utilize inquirer
-  let orgs = await getOrgNames();
+  let orgs = await getOrgNames(enterprise);
   const selectedOrg = await selectOrg(baseOrgName, orgs);
   const className = selectedOrg;
   if (!selectedOrg) {
@@ -87,7 +87,10 @@ async function walkthrough() {
 
   // Validate repo name list against yaml file from Canvas/one source of truth
   const canvasAssignments = await loadYMLasJSON(selectedUnitName);
-
+  if (canvasAssignments.length === 0) {
+    console.log("No assignments found. Check configurations");
+    return;
+  }
   // Give user opportunity to review
   // canvasAssignments is an array of objects coming from the yml file
   const matchedResources = resourceMatching(canvasAssignments, repoList);
@@ -99,7 +102,7 @@ async function walkthrough() {
   );
   console.log(matchedResources.matches);
   console.log(
-    `The following Canvas assignemts from the yml file have an activity type of repository, but do not have a matching repository (Uh-oh)`
+    `The following Canvas assignemts from the yml file have an activity type of repository, but do not have a matching repository (Maybe,Uh-oh)`
   );
   console.log(matchedResources.doesNotExistGitHub);
   console.log(`The following resources only exist on GitHub (Might be OK)`);
