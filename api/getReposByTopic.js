@@ -169,8 +169,7 @@ async function reshapeRepoObjects(repos) {
 // If there are more add them in the while loop
 // Reshape the repository objects because the values needed are deeply nested
 // Filter and return just the repo name/URL
-export default async function getReposByTopic(org, topic, limit = 10) {
-  console.log(org, topic);
+export default async function getReposByTopic(org, topic, limit = 100) {
   const totalCount = await getTotalNumberOfRepos(org).then(
     (response) => response,
     (reject) => console.log(reject)
@@ -188,10 +187,15 @@ export default async function getReposByTopic(org, topic, limit = 10) {
     );
     const nextRepos = await getNextRepos(org, limit, cursor);
     allRepos = [...allRepos, ...nextRepos.repositories];
+
     nextPage = nextRepos.hasNextPage;
     cursor = nextRepos.endCursor;
     page++;
   }
+  // Only template repositories that are private should be available for copying
+  allRepos = allRepos.filter(
+    (repo) => repo.node.isTemplate && repo.node.isPrivate
+  );
   const reposReshaped = await reshapeRepoObjects(allRepos);
   return reposReshaped
     .filter((repo) => repo.topics?.name === topic)

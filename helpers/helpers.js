@@ -5,12 +5,11 @@ import util from "node:util";
 // convert yaml into JSON
 import * as converter from "js-yaml";
 
-const fromFile = await loadYMLasJSON("fundamentals");
-
-// Load the questions into this file and convert to JSON so that the data is usable
+// Convert YAML files to JSON
 function loadYMLasJSON(fileName) {
   try {
     // TODO CHANGE BACK TO ./ from ../
+    // AND THEN MAKE IT MORE USABLE/FLEXIBLE
     const prompts = converter.load(
       fs.readFileSync(`./${fileName}.yml`, "utf8")
     );
@@ -21,20 +20,6 @@ function loadYMLasJSON(fileName) {
     return error;
   }
 }
-
-const fromGithub = [
-  "assessment-final-fundamentals",
-  "assessment-final-retake-fundamentals",
-  "assessment-mid-fundamentals",
-  "lab-accumulator-pattern",
-  "lab-git",
-  "lab-github",
-  "lab-intro-to-command-line",
-  "lab-markdown",
-  "lab-reference-types",
-  "project-dinosaur-museum",
-  "project-skill-sharpening",
-];
 
 // Need to take course data and just create lab names out of paths
 // To be used for comparison/checking
@@ -56,14 +41,12 @@ function reshapeCourseDetailsYML(details) {
   return repoNames;
 }
 
-reshapeCourseDetailsYML(fromFile);
-
 // Check which labs match Canvas resoucre and GitHub
 // Show list of things that don't exist on Canvas (ie a retake)
 // Show list of things that don't exist on GitHUb (probably should update the Canvas file)
 // Show list of matches to allow user to verify
 function resourceMatching(canvasCourse = [], githubRepos = []) {
-  // sort is not needed, but useful for debugging and comparing
+  // sort is not needed, but useful for repeated debugging and comparing
   canvasCourse = reshapeCourseDetailsYML(canvasCourse).sort();
   githubRepos.sort();
   const matches = canvasCourse.filter((element) => {
@@ -81,8 +64,6 @@ function resourceMatching(canvasCourse = [], githubRepos = []) {
     doesNotExistCanvas,
   };
 }
-
-// console.log(resourceMatching(fromFile, fromGithub))
 
 // Try to provide order to the lists
 export default function sortDescending(array) {

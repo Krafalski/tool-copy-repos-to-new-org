@@ -1,5 +1,22 @@
-// Fork content from Pursuit curriculum to new classroom org via yml file
+////////////////////////////////////////
+// Hard-coded values
+////////////////////////////////////////
+// Where repositories will be copied from:
 
+const baseOrgURL = "pursuit-curriculum";
+const baseOrgName = "Pursuit Curriculum";
+// The names must match the repository topics set in aformentioned GitHub repositories exactly
+const units = [
+  "fundamentals",
+  "front-end-web-development",
+  "react",
+  "full-stack-web-development",
+  "dsa",
+  "capstone",
+];
+////////////////////////////////////////
+// End Hard-coded values
+////////////////////////////////////////
 import {
   askProceed,
   confirmLogin,
@@ -10,13 +27,15 @@ import {
 import copyReposToNewClass from "./api/copyReposToNewOrg.js";
 import getReposByTopic from "./api/getReposByTopic.js";
 import loginCheck from "./api/loginCheck.js";
+import getOrgNames from "./api/getOrgs.js";
 
 import { loadYMLasJSON, resourceMatching } from "./helpers/helpers.js";
-const githubDetails = await loadYMLasJSON("githubDetails");
 
 async function walkthrough() {
   // Pursuit Curriculum is set as the repo to copy FROM
-  const templateOwner = githubDetails.baseOrgURL;
+  // This variable is created to help make code more readable
+  const templateOwner = baseOrgURL;
+
   // Get started
   console.log("Welcome! You can use <control> + c to cancel at any time");
 
@@ -34,7 +53,6 @@ async function walkthrough() {
   // functions starting with confirm utilize inquirer
   const correctUserName = await confirmLogin(isUserLoggedIn);
 
-  // See githubDetails.yml file for settings
   if (!correctUserName) {
     console.log("Bye");
     return;
@@ -43,7 +61,8 @@ async function walkthrough() {
   // Continue by selecting the org to SEND copies
   console.log(`You will be copying from ${templateOwner}`);
   // functions starting with select utilize inquirer
-  const selectedOrg = await selectOrg();
+  let orgs = await getOrgNames();
+  const selectedOrg = await selectOrg(baseOrgName, orgs);
   const className = selectedOrg;
   if (!selectedOrg) {
     console.log("Bye");
@@ -51,7 +70,7 @@ async function walkthrough() {
   }
 
   // Now, select the unit
-  const selectedUnitName = await selectUnit();
+  const selectedUnitName = await selectUnit(units);
   // Give user an exit if they can't select a unit
   if (!selectedUnitName) {
     console.log("Bye");
@@ -61,16 +80,29 @@ async function walkthrough() {
   const repoList = await getReposByTopic(templateOwner, selectedUnitName);
   // Sanity check, allow user to gut check that approximate correct number of repos is available
   console.log(`${repoList.length} repositories found for ${selectedUnitName}`);
+  if (repoList.length === 0) {
+    console.log("There was a problem retrieving the repositories");
+    return;
+  }
 
   // Validate repo name list against yaml file from Canvas/one source of truth
   const canvasAssignments = await loadYMLasJSON(selectedUnitName);
+
   // Give user opportunity to review
+  // canvasAssignments is an array of objects coming from the yml file
   const matchedResources = resourceMatching(canvasAssignments, repoList);
-  console.log(`The following repositories have a match on Canvas`);
+  console.log(
+    "Use the following information to make sure the correct things exist and are named properly to ensure correct links and resources are copied"
+  );
+  console.log(
+    `The following repositories have a matching assignment on Canvas. (YAY)`
+  );
   console.log(matchedResources.matches);
-  console.log(`The following resources only exist on Canvas`);
+  console.log(
+    `The following Canvas assignemts from the yml file have an activity type of repository, but do not have a matching repository (Uh-oh)`
+  );
   console.log(matchedResources.doesNotExistGitHub);
-  console.log(`The following resources only exist on GitHub`);
+  console.log(`The following resources only exist on GitHub (Might be OK)`);
   console.log(matchedResources.doesNotExistCanvas);
 
   const proceed = await askProceed();

@@ -1,14 +1,9 @@
 // Command-line interactivity
 import inquirer from "inquirer";
 // helper functions
-import { loadYMLasJSON, sortDescending } from "../helpers/helpers.js";
+import { sortDescending } from "../helpers/helpers.js";
 // must inlcude .js extension or else error module not found
 // api calls
-import loginCheck from "../api/loginCheck.js";
-import getOrgNames from "../api/getOrgs.js";
-import getReposByTopic from "../api/getReposByTopic.js";
-
-const githubDetails = await loadYMLasJSON("githubDetails");
 
 async function confirmLogin(isLoggedIn) {
   if (isLoggedIn) {
@@ -46,10 +41,9 @@ async function confirmLogin(isLoggedIn) {
   }
 }
 
-async function selectOrg() {
-  let orgs = await getOrgNames();
+async function selectOrg(baseOrgName, orgNames) {
   // Remove option to try to copy from the main org into itself
-  orgs = orgs.filter((name) => name !== githubDetails.baseOrgName);
+  let orgs = orgNames.filter((name) => name !== baseOrgName);
   orgs = sortDescending(orgs);
   return await inquirer
     .prompt([
@@ -84,14 +78,14 @@ async function selectOrg() {
     });
 }
 
-async function selectUnit() {
+async function selectUnit(units) {
   return await inquirer
     .prompt([
       {
         message: "Select the unit to copy",
         name: "selectedUnit",
         type: "list",
-        choices: [...githubDetails.units, "Something else"],
+        choices: [...units, "Something else"],
       },
     ])
     .then((answers) => {

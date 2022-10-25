@@ -60,7 +60,12 @@ async function addTopic(className, repoName, unit) {
     })
     .then(
       (resolve) => resolve,
-      (reject) => reject
+      (reject) => {
+        console.log(
+          `The topic ${unit} was not added to ${repoName} because there was a problem`
+        );
+        return reject;
+      }
     );
 }
 
