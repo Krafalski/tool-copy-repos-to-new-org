@@ -4,7 +4,6 @@
 
 - `npm i`
 - Go to [GitHub Tokens and generate a new Personal Access Token for this project](https://github.com/settings/tokens). Add it to the `.env` file set to the variable `GITHUB_PAT`.
-- Uncomment the test code in `index.js`, and make sure you see a successful login.
 
 > **Note**: The details for the template repository are stored in `githubDetails.yml`
 
