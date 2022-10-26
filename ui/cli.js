@@ -41,6 +41,33 @@ async function confirmLogin(isLoggedIn) {
   }
 }
 
+async function confirmForkContent(unit) {
+  return await inquirer
+    .prompt([
+      {
+        message: `Do you want to fork the content repository for ${unit}?`,
+        name: "confirmCorrectRepo",
+        type: "confirm",
+      },
+    ])
+    .then((answers) => {
+      // Type confirm returns a boolean
+      return answers.confirmCorrectRepo;
+    })
+    .catch((error) => {
+      if (error.isTtyError) {
+        console.log("env error");
+        // Prompt couldn't be rendered in the current environment
+      } else {
+        // Something else went wrong
+        console.log(
+          "check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
+        );
+        console.log("other", error);
+      }
+    });
+}
+
 async function selectOrg(baseOrgName, orgNames) {
   // Remove option to try to copy from the main org into itself
   let orgs = orgNames.filter((name) => name !== baseOrgName);
@@ -163,4 +190,11 @@ async function askProceed() {
     });
 }
 
-export { confirmLogin, selectOrg, selectUnit, selectRepos, askProceed };
+export {
+  confirmForkContent,
+  confirmLogin,
+  selectOrg,
+  selectUnit,
+  selectRepos,
+  askProceed,
+};

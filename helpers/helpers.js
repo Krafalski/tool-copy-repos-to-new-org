@@ -25,16 +25,20 @@ function loadYMLasJSON(fileName) {
 // To be used for comparison/checking
 function reshapeCourseDetailsYML(details) {
   const repoNames = [];
+  // details.sequence comes from the yaml file
   for (let s in details.sequence) {
     const lessons = details.sequence[s];
     for (let lesson of lessons) {
       if (lesson.activity === "repository") {
+        // All lessons should have a lab
+        // The naming convention is different for lesson/labs
         if (lesson.kind === "lesson") {
           repoNames.push(`lab-` + lesson.pursuit_path);
-        } else if (lesson.kind === "assessment") {
-          repoNames.push(`assessment-` + lesson.pursuit_path);
-        } else if (lesson.kind === "project")
-          repoNames.push(`project-` + lesson.pursuit_path);
+        } else {
+          // All other student activity repositories should have a matching name
+          // like assessemnt, project, practice
+          repoNames.push(`${lesson.kind}-${lesson.pursuit_path}`);
+        }
       }
     }
   }

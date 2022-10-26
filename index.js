@@ -19,12 +19,15 @@ const units = [
 ////////////////////////////////////////
 import {
   askProceed,
+  confirmForkContent,
   confirmLogin,
   selectOrg,
   selectUnit,
   selectRepos,
 } from "./ui/cli.js";
 import copyReposToNewClass from "./api/copyReposToNewOrg.js";
+import forkContentRepoToNewClass from "./api/forkContentRepository.js";
+import getContentRepo from "./api/getContentRepo.js";
 import getReposByTopic from "./api/getReposByTopic.js";
 import loginCheck from "./api/loginCheck.js";
 import getOrgNames from "./api/getOrgs.js";
@@ -59,7 +62,7 @@ async function walkthrough() {
   }
 
   // Continue by selecting the org to SEND copies
-  console.log(`You will be copying from ${templateOwner}`);
+  console.log(`You will be copying from the organization ${templateOwner}`);
   // functions starting with select utilize inquirer
   let orgs = await getOrgNames(enterprise);
   const selectedOrg = await selectOrg(baseOrgName, orgs);
@@ -76,21 +79,64 @@ async function walkthrough() {
     console.log("Bye");
     return;
   }
+
+  // Get the data for Canvas from YML fu=ike
+  // Since the Canvas course is created from the YML file
+  // The YML file should serve as the one source of truth
+  const canvasAssignments = await loadYMLasJSON(selectedUnitName);
+  if (canvasAssignments.length === 0) {
+    console.log("No assignments found on Canvas. Check configurations");
+    return;
+  }
+
+  // NEW Inquirer - confirm
+  // Do you want to fork the {unit} content repository now?
+  const confirmedforkContent = await confirmForkContent(selectedUnitName);
+  if (confirmedforkContent) {
+    // template repo will be in format unit-{topic}
+    // find the template repo first - needs template owner, template repo name
+    const contentRepo = await getContentRepo(baseOrgURL, selectedUnitName);
+    // New API request - needs template owner, template repo, clssname
+    if (!contentRepo.repository.name) {
+      console.log("No repository found. Please check configurations");
+      return;
+    } else {
+      console.log(`${contentRepo.repository.name} found`);
+    }
+    // Proceed
+    const proceedFork = await askProceed();
+    if (!proceedFork) {
+      console.log("Ok, no fork will be created at this time");
+    } else {
+      await forkContentRepoToNewClass(
+        baseOrgURL,
+        className,
+        contentRepo.repository.name,
+        selectedUnitName
+      );
+    }
+
+    console.log(
+      "Next, you will be guided to make template repositires for labs, projects, practice, and assessments"
+    );
+    const proceedtoTemplateCopying = await askProceed();
+    if (!proceedtoTemplateCopying) {
+      console.log("Ok, no fork will be created at this time");
+    }
+  }
+
   // Get the list of available repositories for the unit
   const repoList = await getReposByTopic(templateOwner, selectedUnitName);
   // Sanity check, allow user to gut check that approximate correct number of repos is available
   console.log(`${repoList.length} repositories found for ${selectedUnitName}`);
   if (repoList.length === 0) {
-    console.log("There was a problem retrieving the repositories");
+    console.log(
+      "There was a problem retrieving the repositories. Please confirm correct topic/unit name."
+    );
     return;
   }
 
   // Validate repo name list against yaml file from Canvas/one source of truth
-  const canvasAssignments = await loadYMLasJSON(selectedUnitName);
-  if (canvasAssignments.length === 0) {
-    console.log("No assignments found. Check configurations");
-    return;
-  }
   // Give user opportunity to review
   // canvasAssignments is an array of objects coming from the yml file
   const matchedResources = resourceMatching(canvasAssignments, repoList);
@@ -143,7 +189,6 @@ async function walkthrough() {
   } else {
     console.log(`💫 You are done with the templates.💫`);
   }
-  console.log(`🧵 Don't forget to fork the content repository `);
 }
 
 walkthrough();
