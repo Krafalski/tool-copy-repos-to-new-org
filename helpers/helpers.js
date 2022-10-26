@@ -6,16 +6,14 @@ import util from "node:util";
 import * as converter from "js-yaml";
 
 // Convert YAML files to JSON
-function loadYMLasJSON(fileName) {
+function loadYMLasJSON(file) {
   try {
     // TODO CHANGE BACK TO ./ from ../
     // AND THEN MAKE IT MORE USABLE/FLEXIBLE
-    const prompts = converter.load(
-      fs.readFileSync(`./${fileName}.yml`, "utf8")
-    );
+    const data = converter.load(file, "utf8");
     // View data as JSON
     // console.log(util.inspect([prompts, { depth: 5, color: true }]));
-    return prompts;
+    return data;
   } catch (error) {
     return error;
   }

@@ -27,6 +27,7 @@ import {
 } from "./ui/cli.js";
 import copyReposToNewClass from "./api/copyReposToNewOrg.js";
 import forkContentRepoToNewClass from "./api/forkContentRepository.js";
+import getConfigByUnit from "./api/getUnitYML.js";
 import getContentRepo from "./api/getContentRepo.js";
 import getReposByTopic from "./api/getReposByTopic.js";
 import loginCheck from "./api/loginCheck.js";
@@ -83,7 +84,11 @@ async function walkthrough() {
   // Get the data for Canvas from YML fu=ike
   // Since the Canvas course is created from the YML file
   // The YML file should serve as the one source of truth
-  const canvasAssignments = await loadYMLasJSON(selectedUnitName);
+  const canvasAssignments = await getConfigByUnit(
+    baseOrgURL,
+    selectedUnitName,
+    "config.yaml"
+  );
   if (canvasAssignments.length === 0) {
     console.log("No assignments found on Canvas. Check configurations");
     return;
