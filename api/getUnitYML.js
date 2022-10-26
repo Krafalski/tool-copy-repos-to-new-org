@@ -8,7 +8,7 @@ dotenv.config();
 // Help setting up PAT for Octokit https://docs.github.com/en/rest/quickstart?tool=javascript
 const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
 
-import { loadYMLasJSON } from "../helpers/helpers.js";
+import { loadYAMLasJSON } from "../helpers/helpers.js";
 
 export default async function getConfigByUnit(owner, repo, path) {
   const result = await octokit.request(
@@ -20,7 +20,7 @@ export default async function getConfigByUnit(owner, repo, path) {
     }
   );
   const buffer = Buffer.from(result.data.content, "base64").toString("ascii");
-  const canvasAssignments = await loadYMLasJSON(buffer);
+  const canvasAssignments = await loadYAMLasJSON(buffer);
   return canvasAssignments;
 }
 

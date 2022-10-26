@@ -33,7 +33,7 @@ import getReposByTopic from "./api/getReposByTopic.js";
 import loginCheck from "./api/loginCheck.js";
 import getOrgNames from "./api/getOrgs.js";
 
-import { loadYMLasJSON, resourceMatching } from "./helpers/helpers.js";
+import { loadYAMLasJSON, resourceMatching } from "./helpers/helpers.js";
 
 async function walkthrough() {
   // Pursuit Curriculum is set as the repo to copy FROM
@@ -81,7 +81,7 @@ async function walkthrough() {
     return;
   }
 
-  // Get the data for Canvas from YML fu=ike
+  // Get the data for Canvas from YML
   // Since the Canvas course is created from the YML file
   // The YML file should serve as the one source of truth
   const canvasAssignments = await getConfigByUnit(

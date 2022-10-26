@@ -6,7 +6,7 @@ import util from "node:util";
 import * as converter from "js-yaml";
 
 // Convert YAML files to JSON
-function loadYMLasJSON(file) {
+function loadYAMLasJSON(file) {
   try {
     // TODO CHANGE BACK TO ./ from ../
     // AND THEN MAKE IT MORE USABLE/FLEXIBLE
@@ -76,4 +76,4 @@ export default function sortDescending(array) {
   });
 }
 
-export { loadYMLasJSON, sortDescending, resourceMatching };
+export { loadYAMLasJSON, sortDescending, resourceMatching };
