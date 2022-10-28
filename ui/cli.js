@@ -41,6 +41,32 @@ async function confirmLogin(isLoggedIn) {
   }
 }
 
+async function confirmTemplateCopyContent(unit) {
+  return await inquirer
+    .prompt([
+      {
+        message: `Do you want to make template repositories copies for ${unit}?`,
+        name: "confirmCorrectRepo",
+        type: "confirm",
+      },
+    ])
+    .then((answers) => {
+      // Type confirm returns a boolean
+      return answers.confirmCorrectRepo;
+    })
+    .catch((error) => {
+      if (error.isTtyError) {
+        console.log("env error");
+        // Prompt couldn't be rendered in the current environment
+      } else {
+        // Something else went wrong
+        console.log(
+          "check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
+        );
+        console.log("other", error);
+      }
+    });
+}
 async function confirmForkContent(unit) {
   return await inquirer
     .prompt([
@@ -117,11 +143,37 @@ async function selectUnit(units) {
     ])
     .then((answers) => {
       if (answers.selectedUnit === "Something else") {
-        console.log("You cannot use this automator tool for anything else.");
+        console.log("OK, you can enter the topic/unit in the next step.");
         return false;
       } else {
         return answers.selectedUnit;
       }
+    })
+    .catch((error) => {
+      if (error.isTtyError) {
+        // Prompt couldn't be rendered in the current environment
+        console.log("env error");
+      } else {
+        // Something else went wrong
+        console.log(
+          "Check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
+        );
+        console.log("other", error);
+      }
+    });
+}
+
+async function selectCustomUnit() {
+  return await inquirer
+    .prompt([
+      {
+        message: "Enter the topic/unit to copy",
+        name: "selectedTopic",
+        type: "input",
+      },
+    ])
+    .then((answers) => {
+      return answers.selectedTopic;
     })
     .catch((error) => {
       if (error.isTtyError) {
@@ -192,8 +244,10 @@ async function askProceed() {
 
 export {
   confirmForkContent,
+  confirmTemplateCopyContent,
   confirmLogin,
   selectOrg,
+  selectCustomUnit,
   selectUnit,
   selectRepos,
   askProceed,

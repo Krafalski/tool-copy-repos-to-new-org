@@ -11,24 +11,28 @@ const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
 import { loadYAMLasJSON } from "../helpers/helpers.js";
 
 export default async function getConfigByUnit(owner, repo, path) {
-  const result = await octokit.request(
-    "GET /repos/{owner}/{repo}/contents/{path}",
-    {
+  const result = await octokit
+    .request("GET /repos/{owner}/{repo}/contents/{path}", {
       owner: owner,
       repo: `unit-${repo}`,
       path: path,
-    }
-  );
-  const buffer = Buffer.from(result.data.content, "base64").toString("ascii");
-  const canvasAssignments = await loadYAMLasJSON(buffer);
-  return canvasAssignments;
+    })
+    .catch((error) => {
+      if (error.status === 404) {
+        console.log(`The repository ${error.response.url} does not exist`);
+      } else {
+        console.log(error);
+      }
+    });
+  if (result) {
+    const buffer = Buffer.from(result.data.content, "base64").toString("ascii");
+    const canvasAssignments = await loadYAMLasJSON(buffer);
+    return canvasAssignments;
+  } else {
+    // empty array means nothing was found
+    return [];
+  }
 }
-
-const canvasData = await getConfigByUnit(
-  "pursuit-curriculum",
-  "fundamentals",
-  "config.yaml"
-);
 
 // // Proof of concept that file is accessible
 // // Very flaky query

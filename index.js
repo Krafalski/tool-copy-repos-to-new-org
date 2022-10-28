@@ -21,7 +21,9 @@ import {
   askProceed,
   confirmForkContent,
   confirmLogin,
+  confirmTemplateCopyContent,
   selectOrg,
+  selectCustomUnit,
   selectUnit,
   selectRepos,
 } from "./ui/cli.js";
@@ -74,11 +76,10 @@ async function walkthrough() {
   }
 
   // Now, select the unit
-  const selectedUnitName = await selectUnit(units);
+  let selectedUnitName = await selectUnit(units);
   // Give user an exit if they can't select a unit
   if (!selectedUnitName) {
-    console.log("Bye");
-    return;
+    selectedUnitName = await selectCustomUnit();
   }
 
   // Get the data for Canvas from YML
@@ -120,14 +121,18 @@ async function walkthrough() {
         selectedUnitName
       );
     }
+  }
 
-    console.log(
-      "Next, you will be guided to make template repositires for labs, projects, practice, and assessments"
-    );
-    const proceedtoTemplateCopying = await askProceed();
-    if (!proceedtoTemplateCopying) {
-      console.log("Ok, no fork will be created at this time");
-    }
+  console.log(
+    "Next, you will be guided to make template repositires for labs, projects, practice, and assessments"
+  );
+  const confirmedTemplateCopyContent = await confirmTemplateCopyContent(
+    selectedUnitName
+  );
+
+  if (!confirmedTemplateCopyContent) {
+    console.log("Ok, no template copying this time. Bye!");
+    return;
   }
 
   // Get the list of available repositories for the unit

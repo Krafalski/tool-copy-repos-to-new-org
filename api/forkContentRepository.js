@@ -16,6 +16,7 @@ async function forkContentRepoToNewClass(
 ) {
   let status = true;
   let copiedRepo = "";
+
   await octokit
     .request("POST /repos/{owner}/{repo}/forks", {
       owner: templateOwner,
@@ -41,6 +42,8 @@ async function forkContentRepoToNewClass(
             className,
             repoName
           );
+        } else if (reject.status === 404) {
+          console.log(`The repository ${reject.response.url} does not exist`);
         } else {
           console.log("Reject", reject);
         }
