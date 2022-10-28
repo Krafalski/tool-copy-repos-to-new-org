@@ -12,6 +12,10 @@ async function copyReposToNewClass(templateOwner, className, repoNames, unit) {
   let status = true;
   const copiedRepos = [];
   for (let repoName of repoNames) {
+    let isPrivate = false;
+    if (repoName.match(/assessment/i) || repoName.match(/project/i)) {
+      isPrivate = true;
+    }
     await octokit
       .request("POST /repos/{template_owner}/{template_repo}/generate", {
         template_owner: templateOwner,
@@ -19,7 +23,7 @@ async function copyReposToNewClass(templateOwner, className, repoNames, unit) {
         owner: className,
         name: repoName,
         include_all_branches: false,
-        private: false,
+        private: isPrivate,
       })
       .then(
         (resolve) => {
