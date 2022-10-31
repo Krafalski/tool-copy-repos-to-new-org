@@ -38,12 +38,15 @@ async function forkContentRepoToNewClass(
         status = false;
         if (reject.status === 422) {
           console.log(
+            reject,
             '❌ Unprocessable Entity: "Could not clone: Name already exists on this account"',
             className,
             repoName
           );
         } else if (reject.status === 404) {
           console.log(`The repository ${reject.response.url} does not exist`);
+        } else if (reject.status === 403) {
+          console.log(` Must have admin rights to Repository.`);
         } else {
           console.log("Reject", reject);
         }

@@ -69,8 +69,10 @@ async function walkthrough() {
   // functions starting with select utilize inquirer
   let orgs = await getOrgNames(enterprise);
   const selectedOrg = await selectOrg(baseOrgName, orgs);
-  const className = selectedOrg;
-  if (!selectedOrg) {
+  const className = selectedOrg.name;
+  const classURL = selectedOrg.url;
+  if (!className) {
+    console.log("No class by that name was found.");
     console.log("Bye");
     return;
   }
@@ -116,7 +118,7 @@ async function walkthrough() {
     } else {
       await forkContentRepoToNewClass(
         baseOrgURL,
-        className,
+        classURL,
         contentRepo.repository.name,
         selectedUnitName
       );
@@ -124,7 +126,7 @@ async function walkthrough() {
   }
 
   console.log(
-    "Next, you will be guided to make template repositires for labs, projects, practice, and assessments"
+    "Next, you will be guided to make template repositories for labs, projects, practice, and assessments"
   );
   const confirmedTemplateCopyContent = await confirmTemplateCopyContent(
     selectedUnitName
@@ -158,7 +160,7 @@ async function walkthrough() {
   );
   console.log(matchedResources.matches);
   console.log(
-    `The following Canvas assignemts from the yml file have an activity type of repository, but do not have a matching repository (Maybe,Uh-oh)`
+    `The following Canvas assignments from the yml file have an activity type of repository, but do not have a matching repository (Maybe,Uh-oh). If the repository is on GitHub, but not on this list. Check that the correct topic has been added to the template. `
   );
   console.log(matchedResources.doesNotExistGitHub);
   console.log(`The following resources only exist on GitHub (Might be OK)`);
@@ -186,7 +188,7 @@ async function walkthrough() {
   // grand finale - actually copy stuff over
   let success = await copyReposToNewClass(
     templateOwner,
-    className,
+    classURL,
     selectedRepos,
     selectedUnitName
   );

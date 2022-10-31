@@ -94,10 +94,11 @@ async function confirmForkContent(unit) {
     });
 }
 
-async function selectOrg(baseOrgName, orgNames) {
+async function selectOrg(baseOrgName, orgDetails) {
   // Remove option to try to copy from the main org into itself
-  let orgs = orgNames.filter((name) => name !== baseOrgName);
-  orgs = sortDescending(orgs);
+  let orgs = orgDetails.filter((name) => name !== baseOrgName.name);
+  let orgNames = orgs.map((org) => org.name);
+  orgs = sortDescending(orgNames);
   return await inquirer
     .prompt([
       {
@@ -114,7 +115,8 @@ async function selectOrg(baseOrgName, orgNames) {
         );
         return false;
       } else {
-        return answers.selectedOrg;
+        return orgDetails.find((org) => org.name === answers.selectedOrg);
+        // return answers.selectedOrg;
       }
     })
     .catch((error) => {

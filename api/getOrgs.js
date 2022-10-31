@@ -11,7 +11,6 @@ const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
 import { graphql } from "@octokit/graphql";
 
 async function listOrgs(enterpriseName) {
-  console.log(enterpriseName);
   const { enterprise } = await graphql(
     `
       query getOrgsByEnteprise($enterpriseName: String!) {
@@ -21,6 +20,7 @@ async function listOrgs(enterpriseName) {
               node {
                 id
                 name
+                url
               }
             }
           }
@@ -40,7 +40,11 @@ async function listOrgs(enterpriseName) {
 export default async function getOrgNames(enterpriseName) {
   return await listOrgs(enterpriseName)
     .then(
-      (orgs) => orgs.map((org) => org.node.name),
+      (orgs) =>
+        orgs.map((org) => {
+          const truncatedURL = org.node.url.replace("https://github.com/", "");
+          return { name: org.node.name, url: truncatedURL };
+        }),
       (reject) => console.log(reject)
     )
     .catch((error) => console.log(error));
