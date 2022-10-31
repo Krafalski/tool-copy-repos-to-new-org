@@ -10,6 +10,11 @@ const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
 
 import { graphql } from "@octokit/graphql";
 
+////////////////////////////////////////
+// Distinguish what console.logs should appear on command line
+const inform = console.log;
+////////////////////////////////////////
+
 // Value of Total number of repos needed for pagination
 async function getTotalNumberOfRepos(org) {
   const { organization } = await graphql(
@@ -172,7 +177,7 @@ async function reshapeRepoObjects(repos) {
 export default async function getReposByTopic(org, topic, limit = 100) {
   const totalCount = await getTotalNumberOfRepos(org).then(
     (response) => response,
-    (reject) => console.log(reject)
+    (reject) => console.error(reject)
   );
   let allRepos = [];
   const repos = await getFirsrOneHudredRepos(org, limit).then((repos) => repos);
@@ -182,9 +187,7 @@ export default async function getReposByTopic(org, topic, limit = 100) {
   const totalPages = Math.floor(totalCount / limit);
   let page = 1;
   while (nextPage && page <= totalPages) {
-    console.log(
-      `Gathering repositories. ${page} of ${totalPages}. Please wait...`
-    );
+    inform(`Gathering repositories. ${page} of ${totalPages}. Please wait...`);
     const nextRepos = await getNextRepos(org, limit, cursor);
     allRepos = [...allRepos, ...nextRepos.repositories];
 
@@ -201,5 +204,3 @@ export default async function getReposByTopic(org, topic, limit = 100) {
     .filter((repo) => repo.topics?.name === topic)
     .map((repo) => repo.name);
 }
-// testing
-// console.log(await getReposByTopic("pursuit-curriculum", "fundamentals"));

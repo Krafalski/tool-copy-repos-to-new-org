@@ -29,28 +29,28 @@ async function copyReposToNewClass(templateOwner, className, repoNames, unit) {
         (resolve) => {
           if (resolve.status === 201) {
             copiedRepos.push(repoName);
-            console.log(`✅ Succesfully copied ${repoName} to ${className}`);
+            console.warn(`✅ Succesfully copied ${repoName} to ${className}`);
           } else {
-            console.log(resolve);
+            console.warn(resolve);
           }
         },
         (reject) => {
           status = false;
           if (reject.status === 422) {
-            console.log(
+            console.error(
               '❌ Unprocessable Entity: "Could not clone: Name already exists on this account"',
               className,
               repoName
             );
           } else {
-            console.log("Reject", reject);
+            console.error("Reject", reject);
           }
         }
       )
       .then(() => {
         addTopic(className, repoName, unit);
       })
-      .catch((error) => console.log("Catch", error));
+      .catch((error) => console.error("Catch", error));
   }
   return { status, repos: copiedRepos };
 }
@@ -65,7 +65,7 @@ async function addTopic(className, repoName, unit) {
     .then(
       (resolve) => resolve,
       (reject) => {
-        console.log(
+        console.error(
           `The topic ${unit} was not added to ${repoName} because there was a problem`
         );
         return reject;

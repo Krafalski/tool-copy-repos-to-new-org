@@ -29,12 +29,14 @@ export default async function loginCheck() {
         return resolve;
       },
       (reject) => {
-        console.log("Bad credentials. Confirm .env file is set up correctly.");
+        console.error(
+          "Bad credentials. Confirm .env file is set up correctly."
+        );
         return false;
       }
     )
     .catch((error) => {
-      console.log(error);
+      console.error(error);
       return error;
     });
 }

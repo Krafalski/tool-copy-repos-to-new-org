@@ -45,7 +45,7 @@ export default async function getOrgNames(enterpriseName) {
           const truncatedURL = org.node.url.replace("https://github.com/", "");
           return { name: org.node.name, url: truncatedURL };
         }),
-      (reject) => console.log(reject)
+      (reject) => console.error(reject)
     )
-    .catch((error) => console.log(error));
+    .catch((error) => console.error(error));
 }
