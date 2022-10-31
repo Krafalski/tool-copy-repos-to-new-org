@@ -37,43 +37,48 @@ import getOrgNames from "./api/getOrgs.js";
 
 import { loadYAMLasJSON, resourceMatching } from "./helpers/helpers.js";
 
+////////////////////////////////////////
+// Distinguish what console.logs should appear on command line
+const inform = console.log;
+////////////////////////////////////////
+
 async function walkthrough() {
   // Pursuit Curriculum is set as the repo to copy FROM
   // This variable is created to help make code more readable
   const templateOwner = baseOrgURL;
 
   // Get started
-  console.log("Welcome! You can use <control> + c to cancel at any time");
+  inform("Welcome! You can use <control> + c to cancel at any time");
 
   // Check for correct login
   const isUserLoggedIn = await loginCheck();
   // Octokit does auth/permissions under the hood
   // The correct user and credentials must be set before proceeding
   if (!isUserLoggedIn) {
-    console.log("Bye");
+    inform("Bye");
     // return is the express ticket out of the walkthrough function
     return;
   }
 
-  console.log(`You're logged in as:`, isUserLoggedIn);
+  inform(`You're logged in as:`, isUserLoggedIn);
   // functions starting with confirm utilize inquirer
   const correctUserName = await confirmLogin(isUserLoggedIn);
 
   if (!correctUserName) {
-    console.log("Bye");
+    inform("Bye");
     return;
   }
 
   // Continue by selecting the org to SEND copies
-  console.log(`You will be copying from the organization ${templateOwner}`);
+  inform(`You will be copying from the organization ${templateOwner}`);
   // functions starting with select utilize inquirer
   let orgs = await getOrgNames(enterprise);
   const selectedOrg = await selectOrg(baseOrgName, orgs);
   const className = selectedOrg.name;
   const classURL = selectedOrg.url;
   if (!className) {
-    console.log("No class by that name was found.");
-    console.log("Bye");
+    inform("No class by that name was found.");
+    inform("Bye");
     return;
   }
 
@@ -93,7 +98,7 @@ async function walkthrough() {
     "config.yaml"
   );
   if (canvasAssignments.length === 0) {
-    console.log("No assignments found on Canvas. Check configurations");
+    inform("No assignments found on Canvas. Check configurations");
     return;
   }
 
@@ -106,15 +111,15 @@ async function walkthrough() {
     const contentRepo = await getContentRepo(baseOrgURL, selectedUnitName);
     // New API request - needs template owner, template repo, clssname
     if (!contentRepo.repository.name) {
-      console.log("No repository found. Please check configurations");
+      inform("No repository found. Please check configurations");
       return;
     } else {
-      console.log(`${contentRepo.repository.name} found`);
+      inform(`${contentRepo.repository.name} found`);
     }
     // Proceed
     const proceedFork = await askProceed();
     if (!proceedFork) {
-      console.log("Ok, no fork will be created at this time");
+      inform("Ok, no fork will be created at this time");
     } else {
       await forkContentRepoToNewClass(
         baseOrgURL,
@@ -125,7 +130,7 @@ async function walkthrough() {
     }
   }
 
-  console.log(
+  inform(
     "Next, you will be guided to make template repositories for labs, projects, practice, and assessments"
   );
   const confirmedTemplateCopyContent = await confirmTemplateCopyContent(
@@ -133,16 +138,16 @@ async function walkthrough() {
   );
 
   if (!confirmedTemplateCopyContent) {
-    console.log("Ok, no template copying this time. Bye!");
+    inform("Ok, no template copying this time. Bye!");
     return;
   }
 
   // Get the list of available repositories for the unit
   const repoList = await getReposByTopic(templateOwner, selectedUnitName);
   // Sanity check, allow user to gut check that approximate correct number of repos is available
-  console.log(`${repoList.length} repositories found for ${selectedUnitName}`);
+  inform(`${repoList.length} repositories found for ${selectedUnitName}`);
   if (repoList.length === 0) {
-    console.log(
+    inform(
       "There was a problem retrieving the repositories. Please confirm correct topic/unit name."
     );
     return;
@@ -152,36 +157,36 @@ async function walkthrough() {
   // Give user opportunity to review
   // canvasAssignments is an array of objects coming from the yml file
   const matchedResources = resourceMatching(canvasAssignments, repoList);
-  console.log(
+  inform(
     "Use the following information to make sure the correct things exist and are named properly to ensure correct links and resources are copied"
   );
-  console.log(
+  inform(
     `The following repositories have a matching assignment on Canvas. (YAY)`
   );
-  console.log(matchedResources.matches);
-  console.log(
+  inform(matchedResources.matches);
+  inform(
     `The following Canvas assignments from the yml file have an activity type of repository, but do not have a matching repository (Maybe,Uh-oh). If the repository is on GitHub, but not on this list. Check that the correct topic has been added to the template. `
   );
-  console.log(matchedResources.doesNotExistGitHub);
-  console.log(`The following resources only exist on GitHub (Might be OK)`);
-  console.log(matchedResources.doesNotExistCanvas);
+  inform(matchedResources.doesNotExistGitHub);
+  inform(`The following resources only exist on GitHub (Might be OK)`);
+  inform(matchedResources.doesNotExistCanvas);
 
   const proceed = await askProceed();
   if (!proceed) {
-    console.log("Bye");
+    inform("Bye");
     return;
   }
 
   // Now the user can select the repos they would like to copy over
   const selectedRepos = await selectRepos(repoList);
-  console.log(`${selectedRepos.length} selected`);
-  console.log(selectedRepos);
+  inform(`${selectedRepos.length} selected`);
+  inform(selectedRepos);
 
   // Confirm again
-  console.log("The next step will be to copy the repositories");
+  inform("The next step will be to copy the repositories");
   const proceedAgain = await askProceed();
   if (!proceedAgain) {
-    console.log("Bye");
+    inform("Bye");
     return;
   }
 
@@ -193,13 +198,13 @@ async function walkthrough() {
     selectedUnitName
   );
 
-  console.log("You copied the following repositories", success.repos);
+  inform("You copied the following repositories", success.repos);
   if (!success.status) {
-    console.log(
+    inform(
       "Sorry, something did not go as planned. Please recheck all the details and try again"
     );
   } else {
-    console.log(`💫 You are done with the templates.💫`);
+    inform(`💫 You are done with the templates.💫`);
   }
 }
 

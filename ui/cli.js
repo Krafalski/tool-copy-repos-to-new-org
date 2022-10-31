@@ -5,6 +5,11 @@ import { sortDescending } from "../helpers/helpers.js";
 // must inlcude .js extension or else error module not found
 // api calls
 
+////////////////////////////////////////
+// Distinguish what console.logs should appear on command line
+const inform = console.log;
+////////////////////////////////////////
+
 async function confirmLogin(isLoggedIn) {
   if (isLoggedIn) {
     return await inquirer
@@ -20,7 +25,7 @@ async function confirmLogin(isLoggedIn) {
         if (answers.confirmedLogin) {
           return answers.confirmedLogin;
         } else {
-          console.log("Please set up the correct credentials.");
+          inform("Please set up the correct credentials.");
           return false;
         }
       })
@@ -110,13 +115,12 @@ async function selectOrg(baseOrgName, orgDetails) {
     ])
     .then((answers) => {
       if (answers.selectedOrg === "The org is not listed") {
-        console.log(
+        inform(
           "Please go to GitHub and confirm that the org exists and you have the correct level of access."
         );
         return false;
       } else {
         return orgDetails.find((org) => org.name === answers.selectedOrg);
-        // return answers.selectedOrg;
       }
     })
     .catch((error) => {
@@ -145,7 +149,7 @@ async function selectUnit(units) {
     ])
     .then((answers) => {
       if (answers.selectedUnit === "Something else") {
-        console.log("OK, you can enter the topic/unit in the next step.");
+        inform("OK, you can enter the topic/unit in the next step.");
         return false;
       } else {
         return answers.selectedUnit;
