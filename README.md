@@ -5,7 +5,7 @@
 - `npm i`
 - Go to [GitHub Tokens and generate a new Personal Access Token for this project](https://github.com/settings/tokens). Add it to the `.env` file set to the variable `GITHUB_PAT`.
 
-> **Note**: The details for the template repository are stored in `githubDetails.yml`
+> **Note**: The details for the template repository are stored at the top of `index.js` - these should rarely change. There is an opporunity to add a custom topic/unit within the app.
 
 ## Pursuit curriculum new classroom org
 
@@ -16,6 +16,8 @@ Each class will be its own org. Curriculum will stay as owners and instructors w
 Materials should be made public for student usage. It may be worthwhile to make student teams on GitHub, but not necessary right now.
 
 > **Note**: Our ability to use tools like GitHub Actions and CircleCi is dependent on them being run on public repositories.
+
+> **Note**: Students must be added as outside collaborators and put on a team to automatically have their submissions run through GitHub actions. If they are not part of the org, they will always be registered as first time collaborators and instructors will have to approve each pull request to run GitHub actions.
 
 Once the conent is copied over, instructors will be able to modify and maintain their org for the duration of the program.
 
@@ -58,7 +60,18 @@ Curriculum will review content, labs, projects, assessments, canvas asn the sche
 When creating a new repository for a lab, project or assessment. The following must be setup:
 
 - The reference repository must be on [pursuit-curriculum](https://github.com/pursuit-curriculum) org, which is part of [Pursuit enterprise](https://github.com/enterprises/pursuit).
-- The repository must be private
+- The repository must
+- Be private
+- Named in all lowercase kebab case
+- The type must come first. The following are approved types
+
+  - lab
+  - project
+  - assessment
+  - practice
+
+This app uses the type prefixes to generate new repository names.
+
 - The repository can be created on GitHub via the command line using the following command:
 
 ```
@@ -82,7 +95,7 @@ Once on GitHub, there are a few more steps to complete setup:
   - `front-end-web-development`
   - `react`
   - `full-stack-web-development`
-  - `dsa`
+  - `dsa` (data structurs and algorithms)
   - `capstone`
   - `wip`(work-in-progress)
 - Settings tab should be entered
@@ -91,4 +104,6 @@ Once on GitHub, there are a few more steps to complete setup:
     - Curriculum: Admin level (all repos)
     - Technical Contributers (Includes instructors): Write level (do not inlcude for `wip` repositories)
 
-Add the metadata about this resource to the correct yaml [INCUDE LINK TO YAML]()file.
+The GitHub repositories are selected by the topic chosen. They will not appear unless they have the right topic set.
+
+The Canvas data will be pulled from the content repository of the topic/unit selected, from the `config.yaml` file.

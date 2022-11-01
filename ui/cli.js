@@ -5,42 +5,61 @@ import { sortDescending } from "../helpers/helpers.js";
 // must inlcude .js extension or else error module not found
 // api calls
 
-async function confirmLogin(isLoggedIn) {
-  if (isLoggedIn) {
-    return await inquirer
-      .prompt([
-        {
-          message: "Is this the correct login username for GitHub?",
-          name: "confirmedLogin",
-          type: "confirm",
-        },
-      ])
-      .then((answers) => {
-        // Type confirm returns a boolean
-        if (answers.confirmedLogin) {
-          return answers.confirmedLogin;
-        } else {
-          console.log("Please set up the correct credentials.");
-          return false;
-        }
-      })
-      .catch((error) => {
-        if (error.isTtyError) {
-          console.log("env error");
-          // Prompt couldn't be rendered in the current environment
-        } else {
-          // Something else went wrong
-          console.log(
-            "check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
-          );
-          console.log("other", error);
-        }
-      });
+////////////////////////////////////////
+// Distinguish what console.logs should appear on command line
+const inform = console.log;
+////////////////////////////////////////
+
+// Confirm functions should return a boolean
+// Select functions should return an array
+// There may be a log that clarifies the selection for the prompt
+// But I am not sure if this is the right place, or if those logs should exist in the walkthrough
+
+// Consolidate and reuse error messages from prompts
+async function logErrors(error) {
+  if (error.isTtyError) {
+    // Prompt couldn't be rendered in the current environment
+    console.log("env error");
   } else {
-    console.log("BAD");
+    // Something else went wrong
+    console.log(
+      "check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
+    );
+    console.log("other", error);
   }
+  return;
 }
 
+// Confirm that the correct user is logged in
+// If this fails, the PAT (Personal Access Token) may be expired and
+// a new one should be generated
+// Or the user has multiple GitHub accounts and is using the wrong PAT
+async function confirmLogin(isLoggedIn) {
+  return await inquirer
+    .prompt([
+      {
+        message: "Is this the correct login username for GitHub?",
+        name: "confirmedLogin",
+        type: "confirm",
+      },
+    ])
+    .then((answers) => {
+      // Type confirm returns a boolean
+      if (answers.confirmedLogin) {
+        return answers.confirmedLogin;
+      } else {
+        inform("Please set up the correct credentials.");
+        return answers.confirmedLogin;
+      }
+    })
+    .catch(logErrors);
+}
+
+// There are two things you can do in this app
+// Fork the content repository
+// Copy the template repositories
+// This lets you choose if you want to make templates
+// I want to update the flow in the walkthrough
 async function confirmTemplateCopyContent(unit) {
   return await inquirer
     .prompt([
@@ -54,19 +73,11 @@ async function confirmTemplateCopyContent(unit) {
       // Type confirm returns a boolean
       return answers.confirmCorrectRepo;
     })
-    .catch((error) => {
-      if (error.isTtyError) {
-        console.log("env error");
-        // Prompt couldn't be rendered in the current environment
-      } else {
-        // Something else went wrong
-        console.log(
-          "check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
-        );
-        console.log("other", error);
-      }
-    });
+    .catch(logErrors);
 }
+
+// This lets you choose if you want to make a fork of the content repository
+// I want to update the flow in the walkthrough
 async function confirmForkContent(unit) {
   return await inquirer
     .prompt([
@@ -80,24 +91,20 @@ async function confirmForkContent(unit) {
       // Type confirm returns a boolean
       return answers.confirmCorrectRepo;
     })
-    .catch((error) => {
-      if (error.isTtyError) {
-        console.log("env error");
-        // Prompt couldn't be rendered in the current environment
-      } else {
-        // Something else went wrong
-        console.log(
-          "check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
-        );
-        console.log("other", error);
-      }
-    });
+    .catch(logErrors);
 }
 
-async function selectOrg(baseOrgName, orgNames) {
+// From the Pursuit GitHub enterprise accounts there are many orgs
+// This will allow the user to select the correct org to send copies
+async function selectOrg(baseOrgName, orgDetails) {
   // Remove option to try to copy from the main org into itself
-  let orgs = orgNames.filter((name) => name !== baseOrgName);
-  orgs = sortDescending(orgs);
+  let orgs = orgDetails.filter((name) => name !== baseOrgName.name);
+  // orgDetails are objects that have name and path URL of the org
+  // only need the names for this prompt
+  let orgNames = orgs.map((org) => org.name);
+  // Always see the same order of orggs
+  orgs = sortDescending(orgNames);
+
   return await inquirer
     .prompt([
       {
@@ -109,28 +116,20 @@ async function selectOrg(baseOrgName, orgNames) {
     ])
     .then((answers) => {
       if (answers.selectedOrg === "The org is not listed") {
-        console.log(
+        inform(
           "Please go to GitHub and confirm that the org exists and you have the correct level of access."
         );
         return false;
       } else {
-        return answers.selectedOrg;
+        return orgDetails.find((org) => org.name === answers.selectedOrg);
       }
     })
-    .catch((error) => {
-      if (error.isTtyError) {
-        console.log("env error");
-        // Prompt couldn't be rendered in the current environment
-      } else {
-        // Something else went wrong
-        console.log(
-          "check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
-        );
-        console.log("other", error);
-      }
-    });
+    .catch(logErrors);
 }
 
+// The template repository uses topics to associate the course unit for each repository
+// If a repository exists but is not appearing here, check that the topic has been added correctly
+// This list comes from the top of index.js
 async function selectUnit(units) {
   return await inquirer
     .prompt([
@@ -143,26 +142,17 @@ async function selectUnit(units) {
     ])
     .then((answers) => {
       if (answers.selectedUnit === "Something else") {
-        console.log("OK, you can enter the topic/unit in the next step.");
+        inform("OK, you can enter the topic/unit in the next step.");
         return false;
       } else {
         return answers.selectedUnit;
       }
     })
-    .catch((error) => {
-      if (error.isTtyError) {
-        // Prompt couldn't be rendered in the current environment
-        console.log("env error");
-      } else {
-        // Something else went wrong
-        console.log(
-          "Check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
-        );
-        console.log("other", error);
-      }
-    });
+    .catch(logErrors);
 }
 
+// If there is another topic instead of one from the list
+// this is the prompt to input a custum topic
 async function selectCustomUnit() {
   return await inquirer
     .prompt([
@@ -175,20 +165,10 @@ async function selectCustomUnit() {
     .then((answers) => {
       return answers.selectedTopic;
     })
-    .catch((error) => {
-      if (error.isTtyError) {
-        // Prompt couldn't be rendered in the current environment
-        console.log("env error");
-      } else {
-        // Something else went wrong
-        console.log(
-          "Check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
-        );
-        console.log("other", error);
-      }
-    });
+    .catch(logErrors);
 }
 
+// Select the repositories to copy
 async function selectRepos(repos) {
   return await inquirer
     .prompt([
@@ -202,20 +182,11 @@ async function selectRepos(repos) {
     .then((answers) => {
       return answers.selectedRepos;
     })
-    .catch((error) => {
-      if (error.isTtyError) {
-        // Prompt couldn't be rendered in the current environment
-        console.log("env error");
-      } else {
-        // Something else went wrong
-        console.log(
-          "Check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
-        );
-        console.log("other", error);
-      }
-    });
+    .catch(logErrors);
 }
 
+// Right before any POST/PUT option, there should be one final prompt
+// to confirm the user wants to proceed with the action
 async function askProceed() {
   return await inquirer
     .prompt([
@@ -228,18 +199,7 @@ async function askProceed() {
     .then((answers) => {
       return answers.proceed;
     })
-    .catch((error) => {
-      if (error.isTtyError) {
-        // Prompt couldn't be rendered in the current environment
-        console.log("env error");
-      } else {
-        // Something else went wrong
-        console.log(
-          "Check that prompt is in the format of an array of objects, the objects need at least three keys `name`, `type`,  `message`"
-        );
-        console.log("other", error);
-      }
-    });
+    .catch(logErrors);
 }
 
 export {

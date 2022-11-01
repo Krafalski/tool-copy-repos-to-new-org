@@ -19,9 +19,9 @@ export default async function getConfigByUnit(owner, repo, path) {
     })
     .catch((error) => {
       if (error.status === 404) {
-        console.log(`The repository ${error.response.url} does not exist`);
+        console.error(`The repository ${error.response.url} does not exist`);
       } else {
-        console.log(error);
+        console.error(error);
       }
     });
   if (result) {
@@ -102,7 +102,7 @@ export default async function getConfigByUnit(owner, repo, path) {
 // async function reshapeUnitYML() {
 //   return await getUnitYML().then(
 //     (resolve) => resolve.object.text,
-//     (reject) => console.log(reject)
+//     (reject) => console.error(reject)
 //   );
 // }
 

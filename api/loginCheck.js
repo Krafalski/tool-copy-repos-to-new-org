@@ -11,7 +11,6 @@ dotenv.config();
 // Configure Octokit, authorize user through PAT (personal access token)
 // Help setting up PAT for Octokit https://docs.github.com/en/rest/quickstart?tool=javascript
 const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
-
 // Get current logged in username to confirm correct user is set up
 async function getAuth() {
   const {
@@ -29,12 +28,14 @@ export default async function loginCheck() {
         return resolve;
       },
       (reject) => {
-        console.log("Bad credentials. Confirm .env file is set up correctly.");
+        console.error(
+          "Bad credentials. Confirm .env file is set up correctly."
+        );
         return false;
       }
     )
     .catch((error) => {
-      console.log(error);
+      console.error(error);
       return error;
     });
 }
