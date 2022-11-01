@@ -11,7 +11,6 @@ dotenv.config();
 // Configure Octokit, authorize user through PAT (personal access token)
 // Help setting up PAT for Octokit https://docs.github.com/en/rest/quickstart?tool=javascript
 const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
-
 // Get current logged in username to confirm correct user is set up
 async function getAuth() {
   const {

@@ -102,6 +102,17 @@ async function walkthrough() {
     return;
   }
 
+  // I thnk there is a better opportunity here to improve the user experience
+  // options
+  // fork the content repository
+  // copy template repositories
+  // exit
+  // to change the unit
+  // This should be happening in a loop
+  // The conditions should be
+  // How to not make this annoying?
+  // Maybe this is overengineering it since there are only two things to do?
+  // Maybe only add this functionality if more functionality is added
   // NEW Inquirer - confirm
   // Do you want to fork the {unit} content repository now?
   const confirmedforkContent = await confirmForkContent(selectedUnitName);
@@ -116,7 +127,7 @@ async function walkthrough() {
     } else {
       inform(`${contentRepo.repository.name} found`);
     }
-    // Proceed
+    // Proceed, prior to any POST or PUT action ask to proceed
     const proceedFork = await askProceed();
     if (!proceedFork) {
       inform("Ok, no fork will be created at this time");
@@ -130,6 +141,7 @@ async function walkthrough() {
     }
   }
 
+  // Copy templates
   inform(
     "Next, you will be guided to make template repositories for labs, projects, practice, and assessments"
   );
@@ -190,7 +202,7 @@ async function walkthrough() {
     return;
   }
 
-  // grand finale - actually copy stuff over
+  // Grand finale - actually copy stuff over
   let success = await copyReposToNewClass(
     templateOwner,
     classURL,
@@ -198,6 +210,7 @@ async function walkthrough() {
     selectedUnitName
   );
 
+  // Let user know what was copied over and exit the program
   inform("You copied the following repositories", success.repos);
   if (!success.status) {
     inform(
@@ -206,6 +219,9 @@ async function walkthrough() {
   } else {
     inform(`💫 You are done with the templates.💫`);
   }
+  inform(
+    "The next step is to add instructors as owners to the new class org, if it has not already been done"
+  );
 }
 
 walkthrough();
