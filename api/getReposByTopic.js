@@ -148,6 +148,7 @@ async function getFirsrOneHudredRepos(org, limit = 2) {
       },
     }
   );
+
   return {
     repositories: organization.repositories.edges,
     hasNextPage: organization.repositories.pageInfo.hasNextPage,
@@ -158,10 +159,23 @@ async function getFirsrOneHudredRepos(org, limit = 2) {
 
 // Repository objects are overly nested, simplify
 async function reshapeRepoObjects(repos) {
+  // need to take each edge and pull out topics into an array, later, rather than search by one topic, search by all, includes
+  // aslo put back lab-git to NOT have wip as a topic
+
   return repos.map((repo) => {
+    const topics = repo.node.repositoryTopics.edges.map(
+      (topic) => topic.node.topic.name
+    );
+    // console.log(
+    //   "***",
+    //   repo.node.name,
+    //   repo.node.repositoryTopics.edges[0]?.node,
+    //   repo.node.repositoryTopics.edges[1]?.node
+    // );
     return {
       name: repo.node.name,
-      topics: repo.node.repositoryTopics.edges[0]?.node.topic,
+      topics: topics,
+      // topics: repo.node.repositoryTopics.edges[0]?.node.topic,
     };
   });
 }
@@ -174,7 +188,12 @@ async function reshapeRepoObjects(repos) {
 // If there are more add them in the while loop
 // Reshape the repository objects because the values needed are deeply nested
 // Filter and return just the repo name/URL
-export default async function getReposByTopic(org, topic, limit = 100) {
+export default async function getReposByTopic(
+  org,
+  topic,
+  includeWIP,
+  limit = 100
+) {
   const totalCount = await getTotalNumberOfRepos(org).then(
     (response) => response,
     (reject) => console.error(reject)
@@ -199,8 +218,16 @@ export default async function getReposByTopic(org, topic, limit = 100) {
   allRepos = allRepos.filter(
     (repo) => repo.node.isTemplate && repo.node.isPrivate
   );
+
+  // Reshape the data to not be so nested and only return the name
+  // Filter by chosen topic
+  // By default, do not include any repos marked as WIP
   const reposReshaped = await reshapeRepoObjects(allRepos);
   return reposReshaped
-    .filter((repo) => repo.topics?.name === topic)
+    .filter((repo) => {
+      return includeWIP
+        ? repo.topics?.includes(topic)
+        : repo.topics?.includes(topic) && !repo.topics?.includes("wip");
+    })
     .map((repo) => repo.name);
 }
