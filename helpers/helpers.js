@@ -8,8 +8,6 @@ import * as converter from "js-yaml";
 // Convert YAML files to JSON
 function loadYAMLasJSON(file) {
   try {
-    // TODO CHANGE BACK TO ./ from ../
-    // AND THEN MAKE IT MORE USABLE/FLEXIBLE
     const data = converter.load(file, "utf8");
     // View data as JSON
     // console.log(util.inspect([prompts, { depth: 5, color: true }]));
@@ -32,6 +30,8 @@ function reshapeCourseDetailsYML(details) {
         // The naming convention is different for lesson/labs
         if (lesson.kind === "lesson") {
           repoNames.push(`lab-` + lesson.pursuit_path);
+        } else if (lesson.kind === "project") {
+          repoNames.push(lesson.pursuit_path);
         } else {
           // All other student activity repositories should have a matching name
           // like assessemnt, project, practice

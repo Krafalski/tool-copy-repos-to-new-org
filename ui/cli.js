@@ -85,6 +85,7 @@ async function confirmForkContent(unit) {
         message: `Do you want to fork the content repository for ${unit}?`,
         name: "confirmCorrectRepo",
         type: "confirm",
+        default: false,
       },
     ])
     .then((answers) => {
