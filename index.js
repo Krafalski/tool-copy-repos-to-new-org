@@ -155,7 +155,12 @@ async function walkthrough() {
   }
 
   // Get the list of available repositories for the unit
-  const repoList = await getReposByTopic(templateOwner, selectedUnitName);
+  // third argument is whether or not to include repos that have the topic WIP
+  const repoList = await getReposByTopic(
+    templateOwner,
+    selectedUnitName,
+    false
+  );
   // Sanity check, allow user to gut check that approximate correct number of repos is available
   inform(`${repoList.length} repositories found for ${selectedUnitName}`);
   if (repoList.length === 0) {
@@ -177,7 +182,7 @@ async function walkthrough() {
   );
   inform(matchedResources.matches);
   inform(
-    `The following Canvas assignments from the yml file have an activity type of repository, but do not have a matching repository (Maybe,Uh-oh). If the repository is on GitHub, but not on this list. Check that the correct topic has been added to the template. `
+    `The following Canvas assignments from the yml file have an activity type of repository, but do not have a matching repository (Maybe,Uh-oh). If the repository is on GitHub, but not on this list. Check that the correct topic has been added to the template. Repositories additionally marked as wip will also be included in this list.`
   );
   inform(matchedResources.doesNotExistGitHub);
   inform(`The following resources only exist on GitHub (Might be OK)`);
