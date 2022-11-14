@@ -32,9 +32,10 @@ function reshapeCourseDetailsYML(details) {
           repoNames.push(`lab-` + lesson.pursuit_path);
         } else if (lesson.kind === "project") {
           repoNames.push(lesson.pursuit_path);
+        } else if (lesson.kind === "assessment") {
+          repoNames.push(lesson.pursuit_path);
         } else {
-          // All other student activity repositories should have a matching name
-          // like assessemnt, project, practice
+          // All other repositories should have a matching name with what they are
           repoNames.push(`${lesson.kind}-${lesson.pursuit_path}`);
         }
       }
