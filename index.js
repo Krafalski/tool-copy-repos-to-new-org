@@ -71,8 +71,9 @@ async function walkthrough() {
 
   // Continue by selecting the org to SEND copies
   inform(`You will be copying from the organization ${templateOwner}`);
+
   // functions starting with select utilize inquirer
-  let orgs = await getOrgNames(enterprise);
+  let orgs = await getOrgNames(enterprise, templateOwner);
   const selectedOrg = await selectOrg(baseOrgName, orgs);
   const className = selectedOrg.name;
   const classURL = selectedOrg.url;
@@ -102,7 +103,7 @@ async function walkthrough() {
     return;
   }
 
-  // I thnk there is a better opportunity here to improve the user experience
+  // I think there is a better opportunity here to improve the user experience
   // options
   // fork the content repository
   // copy template repositories

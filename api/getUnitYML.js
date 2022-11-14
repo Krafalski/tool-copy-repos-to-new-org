@@ -30,6 +30,9 @@ export default async function getConfigByUnit(owner, repo, path) {
     console.log("Canvas config.yaml found");
     return canvasAssignments;
   } else {
+    console.log(
+      `No config.yaml found in the chosen content repository: ${repo}`
+    );
     return [];
   }
 }
