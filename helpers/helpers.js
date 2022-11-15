@@ -30,10 +30,6 @@ function reshapeCourseDetailsYML(details) {
         // The naming convention is different for lesson/labs
         if (lesson.kind === "lesson") {
           repoNames.push(`lab-` + lesson.pursuit_path);
-        } else if (lesson.kind === "project") {
-          repoNames.push(lesson.pursuit_path);
-        } else if (lesson.kind === "assessment") {
-          repoNames.push(lesson.pursuit_path);
         } else {
           // All other repositories should have a matching name with what they are
           repoNames.push(`${lesson.kind}-${lesson.pursuit_path}`);
