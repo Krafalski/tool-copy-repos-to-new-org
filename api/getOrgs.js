@@ -39,18 +39,13 @@ async function listOrgs(enterpriseName) {
 
 export default async function getOrgNames(enterpriseName, copyFromOrgName) {
   return await listOrgs(enterpriseName)
-    .then(
-      (orgs) =>
-        orgs
-          .map((org) => {
-            const truncatedURL = org.node.url.replace(
-              "https://github.com/",
-              ""
-            );
-            return { name: org.node.name, url: truncatedURL };
-          })
-          .filter((org) => copyFromOrgName !== org.url),
-      (reject) => console.error(reject)
-    )
+    .then((orgs) => {
+      return orgs
+        .map((org) => {
+          const truncatedURL = org.node.url.replace("https://github.com/", "");
+          return { name: org.node.name, url: truncatedURL };
+        })
+        .filter((org) => copyFromOrgName !== org.url);
+    })
     .catch((error) => console.error(error));
 }

@@ -8,6 +8,7 @@ dotenv.config();
 // Help setting up PAT for Octokit https://docs.github.com/en/rest/quickstart?tool=javascript
 const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
 
+// TODO: See `copyReposToNewOrg.js` for some suggestions as to what to change in this function.
 async function forkContentRepoToNewClass(
   templateOwner,
   className,

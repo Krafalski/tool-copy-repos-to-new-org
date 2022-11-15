@@ -22,6 +22,7 @@ function loadYAMLasJSON(file) {
 function reshapeCourseDetailsYML(details) {
   const repoNames = [];
   // details.sequence comes from the yaml file
+  // TODO: A better name than `s`. `topic`? `key`?
   for (let s in details.sequence) {
     const lessons = details.sequence[s];
     for (let lesson of lessons) {

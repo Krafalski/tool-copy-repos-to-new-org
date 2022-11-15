@@ -23,17 +23,9 @@ async function getAuth() {
 // Confirm successful login, so that more actions can be performed
 export default async function loginCheck() {
   return await getAuth()
-    .then(
-      (resolve) => {
-        return resolve;
-      },
-      (reject) => {
-        console.error(
-          "Bad credentials. Confirm .env file is set up correctly."
-        );
-        return false;
-      }
-    )
+    .then((resolve) => {
+      return resolve;
+    })
     .catch((error) => {
       console.error(error);
       return error;

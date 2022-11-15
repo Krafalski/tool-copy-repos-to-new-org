@@ -12,6 +12,7 @@ async function copyReposToNewClass(templateOwner, className, repoNames, unit) {
   let status = true;
   const copiedRepos = [];
   for (let repoName of repoNames) {
+    // TODO: Setting a variable outside of an async operation and using the async operation to change the variable is generally a bad pattern. I would instead change this so that the value returned from your promise below is what you want `status` to be. It is also generally a better practice to assume it will not work. I.e., default to `false`.
     let isPrivate = false;
     if (repoName.match(/assessment/i) || repoName.match(/project/i)) {
       isPrivate = true;
@@ -25,32 +26,29 @@ async function copyReposToNewClass(templateOwner, className, repoNames, unit) {
         include_all_branches: false,
         private: isPrivate,
       })
-      .then(
-        (resolve) => {
-          if (resolve.status === 201) {
-            copiedRepos.push(repoName);
-            console.warn(`✅ Succesfully copied ${repoName} to ${className}`);
-          } else {
-            console.warn(resolve);
-          }
-        },
-        (reject) => {
-          status = false;
-          if (reject.status === 422) {
-            console.error(
-              '❌ Unprocessable Entity: "Could not clone: Name already exists on this account"',
-              className,
-              repoName
-            );
-          } else {
-            console.error("Reject", reject);
-          }
+      .then((resolve) => {
+        if (resolve.status === 201) {
+          copiedRepos.push(repoName);
+          console.warn(`✅ Succesfully copied ${repoName} to ${className}`);
+        } else {
+          console.warn(resolve);
         }
-      )
+      })
       .then(() => {
         addTopic(className, repoName, unit);
       })
-      .catch((error) => console.error("Catch", error));
+      .catch((reject) => {
+        status = false;
+        if (reject.status === 422) {
+          console.error(
+            '❌ Unprocessable Entity: "Could not clone: Name already exists on this account"',
+            className,
+            repoName
+          );
+        } else {
+          console.error("Reject", reject);
+        }
+      });
   }
   return { status, repos: copiedRepos };
 }

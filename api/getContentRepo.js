@@ -10,6 +10,7 @@ const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
 
 import { graphql } from "@octokit/graphql";
 
+// TODO: Is there a reason this needs to use GraphQL?
 async function getContentRepo(organizationName, topic) {
   const unitName = `unit-${topic}`;
   const { organization } = await graphql(

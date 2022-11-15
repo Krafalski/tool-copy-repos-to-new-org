@@ -35,7 +35,7 @@ import getReposByTopic from "./api/getReposByTopic.js";
 import loginCheck from "./api/loginCheck.js";
 import getOrgNames from "./api/getOrgs.js";
 
-import { loadYAMLasJSON, resourceMatching } from "./helpers/helpers.js";
+import { resourceMatching } from "./helpers/helpers.js";
 
 ////////////////////////////////////////
 // Distinguish what console.logs should appear on command line
@@ -43,8 +43,8 @@ const inform = console.log;
 ////////////////////////////////////////
 
 async function walkthrough() {
-  // Pursuit Curriculum is set as the repo to copy FROM
-  // This variable is created to help make code more readable
+  // Pursuit Curriculum is set as the "origin" repository.
+  // This variable is created to help make code more readable.
   const templateOwner = baseOrgURL;
 
   // Get started
@@ -121,7 +121,7 @@ async function walkthrough() {
     // template repo will be in format unit-{topic}
     // find the template repo first - needs template owner, template repo name
     const contentRepo = await getContentRepo(baseOrgURL, selectedUnitName);
-    // New API request - needs template owner, template repo, clssname
+    // New API request - needs template owner, template repo, classname
     if (!contentRepo.repository.name) {
       inform("No repository found. Please check configurations");
       return;
@@ -176,18 +176,20 @@ async function walkthrough() {
   // canvasAssignments is an array of objects coming from the yml file
   const matchedResources = resourceMatching(canvasAssignments, repoList);
   inform(
-    "Use the following information to make sure the correct things exist and are named properly to ensure correct links and resources are copied"
+    "Ensure the correct links and resources are copied by verifying the list below."
   );
   inform(
-    `The following repositories have a matching assignment on Canvas. (YAY)`
+    "🟩 The following repositories have a matching assignment in the `config.yaml` file:"
   );
   inform(matchedResources.matches);
   inform(
-    `The following Canvas assignments from the yml file have an activity type of repository, but do not have a matching repository (Maybe,Uh-oh). If the repository is on GitHub, but not on this list. Check that the correct topic has been added to the template. Repositories additionally marked as wip will also be included in this list.`
+    "🟨 The following resources only exist on GitHub, not in the `.yaml` file`:"
+  );
+  inform(matchedResources.doesNotExistCanvas);
+  inform(
+    "🟥 The following assignments from the `.yaml` file have an activity type of repository, but do not have a matching repository. If the repository is on GitHub, but not on this list, check that the correct topic has been added to the template repository. Repositories with a topic of 'wip' will also be included in this list."
   );
   inform(matchedResources.doesNotExistGitHub);
-  inform(`The following resources only exist on GitHub (Might be OK)`);
-  inform(matchedResources.doesNotExistCanvas);
 
   const proceed = await askProceed();
   if (!proceed) {
@@ -197,11 +199,11 @@ async function walkthrough() {
 
   // Now the user can select the repos they would like to copy over
   const selectedRepos = await selectRepos(repoList);
-  inform(`${selectedRepos.length} selected`);
+  inform(`${selectedRepos.length} selected.`);
   inform(selectedRepos);
 
   // Confirm again
-  inform("The next step will be to copy the repositories");
+  inform("The next step will be to copy the repositories.");
   const proceedAgain = await askProceed();
   if (!proceedAgain) {
     inform("Bye");

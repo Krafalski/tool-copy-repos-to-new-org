@@ -99,12 +99,17 @@ async function confirmForkContent(unit) {
 // This will allow the user to select the correct org to send copies
 async function selectOrg(baseOrgName, orgDetails) {
   // Remove option to try to copy from the main org into itself
+
+  // TODO: This is not working as intended. `baseOrgName` is a string, therefore `baseOrgName.name` is always returning `undefined`.
   let orgs = orgDetails.filter((name) => name !== baseOrgName.name);
-  // orgDetails are objects that have name and path URL of the org
-  // only need the names for this prompt
+
+  // `orgs` are objects that have name and path URL of the organization.
+  // For this function, only the names are needed.
   let orgNames = orgs.map((org) => org.name);
-  // Always see the same order of orggs
+  // Always see the same order of orgs
   orgs = sortDescending(orgNames);
+
+  const none = "The org is not listed";
 
   return await inquirer
     .prompt([
@@ -112,11 +117,11 @@ async function selectOrg(baseOrgName, orgDetails) {
         message: "Select the org to send copies",
         name: "selectedOrg",
         type: "list",
-        choices: [...orgs, "The org is not listed"],
+        choices: [...orgs, none],
       },
     ])
     .then((answers) => {
-      if (answers.selectedOrg === "The org is not listed") {
+      if (answers.selectedOrg === none) {
         inform(
           "Please go to GitHub and confirm that the org exists and you have the correct level of access."
         );
@@ -128,21 +133,22 @@ async function selectOrg(baseOrgName, orgDetails) {
     .catch(logErrors);
 }
 
-// The template repository uses topics to associate the course unit for each repository
-// If a repository exists but is not appearing here, check that the topic has been added correctly
-// This list comes from the top of index.js
+// The template repository uses topics to associate the course unit for each repository.
+// If a repository exists but is not appearing here, check that the topic has been added correctly.
+// This list comes from the top of the `index.js` file.
 async function selectUnit(units) {
+  const none = "Something else";
   return await inquirer
     .prompt([
       {
         message: "Select the unit to copy",
         name: "selectedUnit",
         type: "list",
-        choices: [...units, "Something else"],
+        choices: [...units, none],
       },
     ])
     .then((answers) => {
-      if (answers.selectedUnit === "Something else") {
+      if (answers.selectedUnit === none) {
         inform("OK, you can enter the topic/unit in the next step.");
         return false;
       } else {
@@ -153,7 +159,7 @@ async function selectUnit(units) {
 }
 
 // If there is another topic instead of one from the list
-// this is the prompt to input a custum topic
+// this is the prompt to input a custom topic
 async function selectCustomUnit() {
   return await inquirer
     .prompt([

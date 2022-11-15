@@ -104,7 +104,7 @@ async function getNextRepos(org, limit = 30, cursor) {
 
 // Get first set of repos
 // set limit of 2 for testing, don't want to make too many calls during testing
-async function getFirsrOneHudredRepos(org, limit = 2) {
+async function getFirstHundredRepos(org, limit = 2) {
   const { organization } = await graphql(
     `
       query getReposQuery($org: String!, $limit: Int!) {
@@ -194,14 +194,10 @@ export default async function getReposByTopic(
   includeWIP,
   limit = 100
 ) {
-  const totalCount = await getTotalNumberOfRepos(org).then(
-    (response) => response,
-    (reject) => console.error(reject)
-  );
-  let allRepos = [];
-  const repos = await getFirsrOneHudredRepos(org, limit).then((repos) => repos);
+  const totalCount = await getTotalNumberOfRepos(org).then(console.error);
+  const repos = await getFirstHundredRepos(org, limit);
   let nextPage = repos.hasNextPage;
-  allRepos = [...repos.repositories];
+  let allRepos = [...repos.repositories];
   let cursor = repos.endCursor;
   const totalPages = Math.floor(totalCount / limit);
   let page = 1;
@@ -215,13 +211,12 @@ export default async function getReposByTopic(
     page++;
   }
   // Only template repositories that are private should be available for copying
-  allRepos = allRepos.filter(
-    (repo) => repo.node.isTemplate && repo.node.isPrivate
-  );
+  allRepos = allRepos.filter(({ node }) => node.isTemplate && node.isPrivate);
 
   // Reshape the data to not be so nested and only return the name
   // Filter by chosen topic
   // By default, do not include any repos marked as WIP
+  // QUESTION: The optional chaining operator (?.) is neat but a bit dicey to use. Is it necessary here?
   const reposReshaped = await reshapeRepoObjects(allRepos);
   return reposReshaped
     .filter((repo) => {
