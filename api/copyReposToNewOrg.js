@@ -29,7 +29,7 @@ async function copyReposToNewClass(templateOwner, className, repoNames, unit) {
       .then((resolve) => {
         if (resolve.status === 201) {
           copiedRepos.push(repoName);
-          console.warn(`✅ Succesfully copied ${repoName} to ${className}`);
+          console.warn(`✅ Successfully copied ${repoName} to ${className}`);
         } else {
           console.warn(resolve);
         }

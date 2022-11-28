@@ -25,10 +25,14 @@ export default async function getConfigByUnit(owner, repo, path) {
       }
     });
   if (result) {
-    const buffer = Buffer.from(result.data.content, "base64").toString("ascii");
-    const canvasAssignments = await loadYAMLasJSON(buffer);
     console.log("Canvas config.yaml found");
-    return canvasAssignments;
+    const buffer = Buffer.from(result.data.content, "base64").toString("ascii");
+    let canvasAssignments = await loadYAMLasJSON(buffer);
+    if (canvasAssignments.reason) {
+      return [];
+    } else {
+      return canvasAssignments;
+    }
   } else {
     console.log(
       `No config.yaml found in the chosen content repository: ${repo}`

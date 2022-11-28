@@ -2,7 +2,7 @@
 import inquirer from "inquirer";
 // helper functions
 import { sortDescending } from "../helpers/helpers.js";
-// must inlcude .js extension or else error module not found
+// must include .js extension or else error module not found
 // api calls
 
 ////////////////////////////////////////
@@ -59,7 +59,7 @@ async function confirmLogin(isLoggedIn) {
 // Fork the content repository
 // Copy the template repositories
 // This lets you choose if you want to make templates
-// I want to update the flow in the walkthrough
+// I want to update the flow in the walk-through
 async function confirmTemplateCopyContent(unit) {
   return await inquirer
     .prompt([
@@ -95,11 +95,27 @@ async function confirmForkContent(unit) {
     .catch(logErrors);
 }
 
+async function confirmForkDotGithub() {
+  return await inquirer
+    .prompt([
+      {
+        message: `Do you want to fork the .github repository?`,
+        name: "confirmFork",
+        type: "confirm",
+        default: false,
+      },
+    ])
+    .then((answers) => {
+      // Type confirm returns a boolean
+      return answers.confirmFork;
+    })
+    .catch(logErrors);
+}
+
 // From the Pursuit GitHub enterprise accounts there are many orgs
 // This will allow the user to select the correct org to send copies
-async function selectOrg(baseOrgName, orgDetails) {
+async function selectClassOrg(baseOrgName, orgDetails) {
   // Remove option to try to copy from the main org into itself
-
   // TODO: This is not working as intended. `baseOrgName` is a string, therefore `baseOrgName.name` is always returning `undefined`.
   let orgs = orgDetails.filter((name) => name !== baseOrgName.name);
 
@@ -147,10 +163,10 @@ async function selectUnit(units) {
         choices: [...units, none],
       },
     ])
-    .then((answers) => {
+    .then(async (answers) => {
       if (answers.selectedUnit === none) {
         inform("OK, you can enter the topic/unit in the next step.");
-        return false;
+        return await selectCustomUnit();
       } else {
         return answers.selectedUnit;
       }
@@ -209,11 +225,33 @@ async function askProceed() {
     .catch(logErrors);
 }
 
+async function selectMenuOption(options) {
+  return await inquirer
+    .prompt([
+      {
+        message: "Select what you want to do",
+        name: "action",
+        type: "list",
+        choices: [...options, "exit"],
+      },
+    ])
+    .then((answers) => {
+      if (answers.action === "exit") {
+        return false;
+      } else {
+        return answers.action;
+      }
+    })
+    .catch(logErrors);
+}
+
 export {
+  confirmForkDotGithub,
   confirmForkContent,
   confirmTemplateCopyContent,
   confirmLogin,
-  selectOrg,
+  selectMenuOption,
+  selectClassOrg,
   selectCustomUnit,
   selectUnit,
   selectRepos,

@@ -160,22 +160,14 @@ async function getFirstHundredRepos(org, limit = 2) {
 // Repository objects are overly nested, simplify
 async function reshapeRepoObjects(repos) {
   // need to take each edge and pull out topics into an array, later, rather than search by one topic, search by all, includes
-  // aslo put back lab-git to NOT have wip as a topic
-
+  // also put back lab-git to NOT have wip as a topic
   return repos.map((repo) => {
     const topics = repo.node.repositoryTopics.edges.map(
       (topic) => topic.node.topic.name
     );
-    // console.log(
-    //   "***",
-    //   repo.node.name,
-    //   repo.node.repositoryTopics.edges[0]?.node,
-    //   repo.node.repositoryTopics.edges[1]?.node
-    // );
     return {
       name: repo.node.name,
       topics: topics,
-      // topics: repo.node.repositoryTopics.edges[0]?.node.topic,
     };
   });
 }
@@ -191,10 +183,12 @@ async function reshapeRepoObjects(repos) {
 export default async function getReposByTopic(
   org,
   topic,
-  includeWIP,
+  isTemplate = true,
+  isPrivate = true,
+  includeWIP = false,
   limit = 100
 ) {
-  const totalCount = await getTotalNumberOfRepos(org).then(console.error);
+  const totalCount = await getTotalNumberOfRepos(org);
   const repos = await getFirstHundredRepos(org, limit);
   let nextPage = repos.hasNextPage;
   let allRepos = [...repos.repositories];
@@ -210,13 +204,24 @@ export default async function getReposByTopic(
     cursor = nextRepos.endCursor;
     page++;
   }
-  // Only template repositories that are private should be available for copying
-  allRepos = allRepos.filter(({ node }) => node.isTemplate && node.isPrivate);
+  // Labs, Projects and Assessments will be templates
+  // Guides, and content repositories will NOT be templates
+  allRepos = isTemplate
+    ? allRepos.filter(({ node }) => node.isTemplate)
+    : allRepos;
+
+  // Labs, Projects and Assessments will be private
+  // Guides and content repositories will NOT be private
+  allRepos = isPrivate
+    ? allRepos.filter(({ node }) => node.isPrivate)
+    : allRepos;
 
   // Reshape the data to not be so nested and only return the name
   // Filter by chosen topic
   // By default, do not include any repos marked as WIP
   // QUESTION: The optional chaining operator (?.) is neat but a bit dicey to use. Is it necessary here?
+  // Yes, if a repository does not have topics, then the value is null, rather than empty array which will break
+  // the code without adding more logic
   const reposReshaped = await reshapeRepoObjects(allRepos);
   return reposReshaped
     .filter((repo) => {

@@ -13,6 +13,7 @@ function loadYAMLasJSON(file) {
     // console.log(util.inspect([prompts, { depth: 5, color: true }]));
     return data;
   } catch (error) {
+    console.log(error);
     return error;
   }
 }
