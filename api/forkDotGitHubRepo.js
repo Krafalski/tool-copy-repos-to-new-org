@@ -30,7 +30,6 @@ async function forkDotGitHubToNewClassInfo(
     })
     .then(
       (resolve) => {
-        console.log(resolve);
         if (resolve.status === 201 || resolve.status === 202) {
           copiedRepo = newTemplateName;
           console.warn(
