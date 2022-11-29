@@ -8,10 +8,9 @@ const inform = console.log;
 
 export default async function forkGuideRepositories(
   baseOrgURL,
-  selectedClassOrg,
-  templateName
+  selectedClassOrg
 ) {
-  const guideRepos = await getReposByTopic(baseOrgURL, "guide", false);
+  const guideRepos = await getReposByTopic(baseOrgURL, "guide", false, false);
 
   // New API request - needs template owner, template repo, template name
   if (!guideRepos.length === 0) {

@@ -13,6 +13,7 @@ export default async function forkDotGithubRepository(
   selectedClassOrg,
   templateName
 ) {
+  const classURL = selectedClassOrg.url;
   const dotGitHubRepo = await getDotGitHubRepo(baseOrgURL, templateName);
   // New API request - needs template owner, template repo, template name
   if (!dotGitHubRepo.repository.name) {

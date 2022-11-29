@@ -19,6 +19,7 @@ export default async function copyTemplates(
   selectedClassOrg,
   configFileName
 ) {
+  const classURL = selectedClassOrg.url;
   // Before taking any write/update action, confirm with user one more time
   const confirmedTemplateCopyContent = await confirmTemplateCopyContent(
     selectedUnitName
@@ -92,10 +93,10 @@ export default async function copyTemplates(
 
   // Grand finale - actually copy stuff over
   let success = await copyReposToNewOrg(
-    selectedClassOrg,
+    baseOrgURL,
     classURL,
     selectedRepos,
-    selectedUnitNameName
+    selectedUnitName
   );
   return success;
 }

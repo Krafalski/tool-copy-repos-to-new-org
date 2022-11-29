@@ -9,12 +9,14 @@ dotenv.config();
 const octokit = new Octokit({ auth: `${process.env.GITHUB_PAT}` });
 
 // TODO: See `copyReposToNewOrg.js` for some suggestions as to what to change in this function.
-async function forkDotGitHubToNewclassInfo(
+async function forkDotGitHubToNewClassInfo(
   baseOrgURL,
-  classInfo,
+  selectedClassOrg,
   templateName,
   newTemplateName
 ) {
+  const classURL = selectedClassOrg.url;
+  const className = selectedClassOrg.name;
   let status = true;
   let copiedRepo = "";
 
@@ -22,16 +24,17 @@ async function forkDotGitHubToNewclassInfo(
     .request("POST /repos/{owner}/{repo}/forks", {
       owner: baseOrgURL,
       repo: templateName,
-      organization: classInfo.name,
+      organization: classURL,
       name: newTemplateName,
       default_branch_only: true,
     })
     .then(
       (resolve) => {
+        console.log(resolve);
         if (resolve.status === 201 || resolve.status === 202) {
           copiedRepo = newTemplateName;
           console.warn(
-            `✅ Succesfully copied ${newTemplateName} to ${classInfo.name}`
+            `✅ Successfully copied ${newTemplateName} to ${className}`
           );
         } else {
           console.warn(resolve);
@@ -42,7 +45,7 @@ async function forkDotGitHubToNewclassInfo(
         if (reject.status === 422) {
           console.error(
             '❌ Unprocessable Entity: "Could not clone: Name already exists on this account"',
-            classInfo.name,
+            className,
             newTemplateName
           );
         } else if (reject.status === 404) {
@@ -59,4 +62,4 @@ async function forkDotGitHubToNewclassInfo(
   return { status, repo: copiedRepo };
 }
 
-export default forkDotGitHubToNewclassInfo;
+export default forkDotGitHubToNewClassInfo;
