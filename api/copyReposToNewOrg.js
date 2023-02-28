@@ -12,10 +12,16 @@ async function copyReposToNewClass(templateOwner, className, repoNames, unit) {
   let status = true;
   const copiedRepos = [];
   for (let repoName of repoNames) {
-    // TODO: Setting a variable outside of an async operation and using the async operation to change the variable is generally a bad pattern. I would instead change this so that the value returned from your promise below is what you want `status` to be. It is also generally a better practice to assume it will not work. I.e., default to `false`.
+    // TODO: Setting a variable outside of an async operation and using the async operation to change the variable is generally a bad pattern.
+    // I would instead change this so that the value returned from your promise below is what you want `status` to be.
+    //  It is also generally a better practice to assume it will not work. I.e., default to `false`.
     let isPrivate = false;
     if (repoName.match(/assessment/i) || repoName.match(/project/i)) {
       isPrivate = true;
+    }
+    let includeAllBranches = false;
+    if (repoName.match(/assessment/i) || repoName.match(/starter/i)) {
+      includeAllBranches = true;
     }
     await octokit
       .request("POST /repos/{template_owner}/{template_repo}/generate", {
@@ -23,7 +29,7 @@ async function copyReposToNewClass(templateOwner, className, repoNames, unit) {
         template_repo: repoName,
         owner: className,
         name: repoName,
-        include_all_branches: false,
+        include_all_branches: includeAllBranches,
         private: isPrivate,
       })
       .then((resolve) => {
