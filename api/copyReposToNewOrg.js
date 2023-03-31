@@ -20,7 +20,9 @@ async function copyReposToNewClass(templateOwner, className, repoNames, unit) {
       isPrivate = true;
     }
     let includeAllBranches = false;
-    if (repoName.match(/assessment/i) || repoName.match(/starter/i)) {
+    // Don't remember why assessments have all branches?
+    // if (repoName.match(/assessment/i) || repoName.match(/starter/i)) {
+    if (repoName.match(/starter/i)) {
       includeAllBranches = true;
     }
     await octokit

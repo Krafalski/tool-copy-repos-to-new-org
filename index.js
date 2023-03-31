@@ -117,10 +117,11 @@ async function menu(selectedUnit = "", selectedClassOrg = "") {
       );
       await forkContentRepository(baseOrgURL, selectedUnit, selectedClassOrg);
       break;
-    case "Fork a guide repository":
-      inform(`Next, you will be guided to make fork(s) of guide repositories`);
-      await forkGuideRepositories(baseOrgURL, selectedClassOrg);
-      break;
+    // No longer needed - guide repositories will be in a central repo, rather than copied
+    // case "Fork a guide repository":
+    //   inform(`Next, you will be guided to make fork(s) of guide repositories`);
+    //   await forkGuideRepositories(baseOrgURL, selectedClassOrg);
+    //   break;
     case "Fork .github template repository for new class":
       await forkDotGithubRepository(baseOrgURL, selectedClassOrg, dotGitHub);
       break;
