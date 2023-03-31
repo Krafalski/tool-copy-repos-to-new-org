@@ -19,7 +19,7 @@ const units = [
 const menuOptions = [
   "Copy lab/project/assessment template repositories for a unit",
   "Fork content repository for a unit",
-  "Fork a guide repository",
+  // "Fork a guide repository",
   "Fork .github template repository for new class",
   "Select a new unit",
   "Select a new Org (new class)",
