@@ -69,6 +69,7 @@ async function getNextRepos(org, limit = 30, cursor) {
                 name
                 isTemplate
                 isPrivate
+                isArchived
                 repositoryTopics(first: 3) {
                   edges {
                     node {
@@ -124,6 +125,7 @@ async function getFirstHundredRepos(org, limit = 2) {
                 name
                 isTemplate
                 isPrivate
+                isArchived
                 repositoryTopics(first: 3) {
                   edges {
                     node {
@@ -148,7 +150,6 @@ async function getFirstHundredRepos(org, limit = 2) {
       },
     }
   );
-
   return {
     repositories: organization.repositories.edges,
     hasNextPage: organization.repositories.pageInfo.hasNextPage,
@@ -186,7 +187,8 @@ export default async function getReposByTopic(
   isTemplate = true,
   isPrivate = true,
   includeWIP = false,
-  limit = 100
+  limit = 100,
+  isArchived = false
 ) {
   const totalCount = await getTotalNumberOfRepos(org);
   const repos = await getFirstHundredRepos(org, limit);
@@ -204,6 +206,9 @@ export default async function getReposByTopic(
     cursor = nextRepos.endCursor;
     page++;
   }
+
+  console.log("********");
+  console.log(allRepos);
   // Labs, Projects and Assessments will be templates
   // Guides, and content repositories will NOT be templates
   allRepos = isTemplate
@@ -216,13 +221,17 @@ export default async function getReposByTopic(
     ? allRepos.filter(({ node }) => node.isPrivate)
     : allRepos;
 
+  // remove archived repos from the list
+  allRepos = allRepos.filter(({ node }) => !node.isArchived);
   // Reshape the data to not be so nested and only return the name
   // Filter by chosen topic
   // By default, do not include any repos marked as WIP
   // QUESTION: The optional chaining operator (?.) is neat but a bit dicey to use. Is it necessary here?
   // Yes, if a repository does not have topics, then the value is null, rather than empty array which will break
   // the code without adding more logic
+
   const reposReshaped = await reshapeRepoObjects(allRepos);
+
   return reposReshaped
     .filter((repo) => {
       return includeWIP
